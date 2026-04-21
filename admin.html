@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理後台 — Chen Architects</title>
+<!-- 告知搜尋引擎不要索引此頁 -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Noto+Serif+TC:wght@200;300&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+:root{
+  --black:#111110;--ink:#2a2a28;--ash:#555550;--dust:#9a9a94;
+  --rule:#e0dfd9;--paper:#f4f3ef;--white:#fff;
+  --accent:#8a7a64;
+  --blue:#2563eb;--blue-l:#dbeafe;--blue-d:#1d4ed8;
+  --green:#16a34a;--red:#dc2626;--amber:#d97706;
+  --ff-serif:'Cormorant Garamond','Noto Serif TC',serif;
+  --ff-sans:'Montserrat','Noto Serif TC',sans-serif;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --sidebar:260px;
+}
+body{font-family:var(--ff-sans);font-weight:300;color:var(--ink);background:var(--paper)}
+
+/* ════════════════════════════
+   LOGIN SCREEN
+════════════════════════════ */
+#login-screen{
+  position:fixed;inset:0;z-index:9000;
+  background:var(--black);
+  display:flex;align-items:center;justify-content:center;
+  transition:opacity .5s var(--ease);
+}
+#login-screen.hide{opacity:0;pointer-events:none}
+.login-box{
+  width:min(420px,92vw);
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:4px;padding:52px 48px;
+}
+.login-logo{
+  font-family:var(--ff-serif);font-size:1.2rem;font-weight:300;
+  color:rgba(255,255,255,.85);letter-spacing:.14em;
+  text-align:center;margin-bottom:8px;
+}
+.login-sub{
+  font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;
+  color:rgba(255,255,255,.3);text-align:center;margin-bottom:48px;
+}
+.login-field{margin-bottom:28px}
+.login-label{
+  display:block;font-size:.55rem;letter-spacing:.22em;
+  text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:10px;
+}
+.login-input{
+  width:100%;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:2px;padding:13px 16px;
+  font-family:var(--ff-sans);font-size:.9rem;
+  color:#fff;outline:none;transition:border-color .3s;
+  letter-spacing:.05em;
+}
+.login-input:focus{border-color:rgba(255,255,255,.35)}
+.login-input::placeholder{color:rgba(255,255,255,.2)}
+.login-btn{
+  width:100%;background:var(--accent);border:none;
+  color:#fff;font-family:var(--ff-sans);font-size:.6rem;
+  letter-spacing:.24em;text-transform:uppercase;
+  padding:15px;cursor:pointer;border-radius:2px;
+  transition:background .3s;margin-top:4px;
+}
+.login-btn:hover{background:var(--blue)}
+.login-err{
+  font-size:.65rem;color:rgba(255,100,100,.9);
+  text-align:center;margin-top:16px;min-height:20px;
+  letter-spacing:.04em;
+}
+.login-hint{
+  font-size:.55rem;color:rgba(255,255,255,.18);
+  text-align:center;margin-top:24px;letter-spacing:.05em;
+  line-height:1.7;
+}
+
+/* ════════════════════════════
+   ADMIN LAYOUT
+════════════════════════════ */
+#admin-app{display:none;height:100%}
+#admin-app.show{display:flex}
+
+/* Sidebar */
+.sidebar{
+  width:var(--sidebar);flex-shrink:0;
+  background:var(--black);
+  display:flex;flex-direction:column;
+  height:100vh;position:sticky;top:0;overflow-y:auto;
+}
+.sb-logo{
+  padding:32px 28px 24px;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.sb-logo-main{font-family:var(--ff-serif);font-size:.95rem;font-weight:300;color:rgba(255,255,255,.8);letter-spacing:.12em}
+.sb-logo-sub{font-size:.5rem;letter-spacing:.28em;color:rgba(255,255,255,.3);margin-top:4px}
+.sb-badge{
+  display:inline-block;background:var(--amber);
+  color:#fff;font-size:.45rem;letter-spacing:.1em;
+  padding:2px 8px;border-radius:10px;margin-top:8px;
+  text-transform:uppercase;
+}
+.sb-nav{padding:20px 0;flex:1}
+.sb-section{
+  font-size:.48rem;letter-spacing:.28em;text-transform:uppercase;
+  color:rgba(255,255,255,.2);padding:16px 28px 8px;
+}
+.sb-item{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 28px;cursor:pointer;
+  transition:all .25s;border:none;background:none;
+  width:100%;text-align:left;
+  font-family:var(--ff-sans);font-size:.65rem;
+  color:rgba(255,255,255,.45);letter-spacing:.06em;
+}
+.sb-item:hover{background:rgba(255,255,255,.05);color:rgba(255,255,255,.8)}
+.sb-item.active{background:rgba(255,255,255,.08);color:#fff;border-left:2px solid var(--accent)}
+.sb-item .icon{font-size:.9rem;width:18px;text-align:center}
+.sb-bottom{
+  padding:20px 28px;border-top:1px solid rgba(255,255,255,.06);
+}
+.sb-user{font-size:.58rem;color:rgba(255,255,255,.3);margin-bottom:12px;letter-spacing:.04em}
+.sb-logout{
+  width:100%;background:none;border:1px solid rgba(255,255,255,.1);
+  color:rgba(255,255,255,.4);font-family:var(--ff-sans);
+  font-size:.55rem;letter-spacing:.15em;text-transform:uppercase;
+  padding:9px;cursor:pointer;border-radius:2px;transition:all .3s;
+}
+.sb-logout:hover{border-color:var(--red);color:var(--red)}
+
+/* Main content */
+.main{flex:1;height:100vh;overflow-y:auto;background:var(--paper)}
+.main-header{
+  background:#fff;border-bottom:1px solid var(--rule);
+  padding:20px 40px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+}
+.main-title{font-family:var(--ff-serif);font-size:1.4rem;font-weight:300;color:var(--black)}
+.header-actions{display:flex;gap:10px;align-items:center}
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  border:none;font-family:var(--ff-sans);font-size:.58rem;
+  letter-spacing:.12em;text-transform:uppercase;
+  padding:10px 20px;cursor:pointer;border-radius:2px;
+  transition:all .25s;white-space:nowrap;
+}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue-d)}
+.btn-success{background:var(--green);color:#fff}
+.btn-success:hover{background:#15803d}
+.btn-ghost{background:none;border:1px solid var(--rule);color:var(--ash)}
+.btn-ghost:hover{border-color:var(--black);color:var(--black)}
+.btn-danger{background:none;border:1px solid rgba(220,38,38,.3);color:var(--red)}
+.btn-danger:hover{background:var(--red);color:#fff}
+.btn-sm{padding:7px 14px;font-size:.52rem}
+
+/* Panels */
+.panel{display:none;padding:36px 40px}
+.panel.active{display:block}
+
+/* Cards */
+.card{background:#fff;border:1px solid var(--rule);border-radius:3px;margin-bottom:20px}
+.card-head{
+  padding:20px 28px;border-bottom:1px solid var(--rule);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.card-title{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--dust)}
+.card-body{padding:28px}
+
+/* Form fields */
+.field-group{margin-bottom:24px}
+.field-label{display:block;font-size:.54rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dust);margin-bottom:8px}
+.field-input,.field-textarea,.field-select{
+  width:100%;border:1px solid var(--rule);border-radius:2px;
+  font-family:var(--ff-sans);font-size:.84rem;font-weight:300;
+  color:var(--black);padding:10px 14px;outline:none;
+  background:#fff;transition:border-color .3s;
+}
+.field-input:focus,.field-textarea:focus,.field-select:focus{border-color:var(--blue)}
+.field-textarea{resize:vertical;min-height:90px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.field-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+
+/* About quick fields */
+.about-field-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+/* Table */
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dust);padding:10px 16px;border-bottom:1px solid var(--rule);text-align:left;font-weight:400;background:var(--paper)}
+.data-table td{padding:14px 16px;border-bottom:1px solid var(--rule);font-size:.8rem;vertical-align:middle}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--paper)}
+.proj-img-thumb{width:56px;height:40px;object-fit:cover;border-radius:2px;border:1px solid var(--rule)}
+.tag{display:inline-block;font-size:.5rem;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:10px;background:var(--paper);color:var(--dust);border:1px solid var(--rule)}
+
+/* Drag handle */
+.drag-handle{cursor:grab;color:var(--mist,#c8c8c2);font-size:1rem;padding:0 8px;user-select:none}
+.drag-handle:active{cursor:grabbing}
+tr.dragging{opacity:.4;background:var(--blue-l)!important}
+
+/* Image upload */
+.img-upload-box{
+  border:2px dashed var(--rule);border-radius:3px;
+  padding:28px;text-align:center;cursor:pointer;
+  transition:all .3s;position:relative;
+}
+.img-upload-box:hover{border-color:var(--blue);background:var(--blue-l)}
+.img-upload-box img{max-height:120px;object-fit:cover;margin:0 auto 8px;display:block;border-radius:2px}
+.img-upload-box p{font-size:.6rem;letter-spacing:.1em;color:var(--dust)}
+.img-upload-box small{font-size:.52rem;color:rgba(200,196,184,.8)}
+.hidden-file{display:none}
+
+/* Toast */
+#toast{
+  position:fixed;top:24px;left:50%;transform:translateX(-50%);
+  background:var(--green);color:#fff;
+  font-family:var(--ff-sans);font-size:.6rem;letter-spacing:.14em;
+  padding:11px 30px;border-radius:30px;
+  opacity:0;pointer-events:none;z-index:9999;
+  transition:opacity .4s;
+}
+#toast.show{opacity:1}
+#toast.err{background:var(--red)}
+
+/* Modal */
+#modal-overlay{
+  position:fixed;inset:0;z-index:8000;
+  background:rgba(17,17,16,.55);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;
+}
+#modal-overlay.open{display:flex}
+.modal{
+  background:#fff;border-radius:4px;
+  width:min(680px,94vw);max-height:88vh;overflow-y:auto;
+  padding:44px 48px;
+  box-shadow:0 20px 60px rgba(0,0,0,.2);
+}
+.modal-title{font-family:var(--ff-serif);font-size:1.5rem;font-weight:300;color:var(--black);margin-bottom:32px}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:32px;padding-top:24px;border-top:1px solid var(--rule)}
+
+/* Preview link */
+.preview-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:.55rem;letter-spacing:.15em;color:var(--accent);
+  background:none;border:none;cursor:pointer;font-family:var(--ff-sans);
+  text-decoration:underline;text-underline-offset:3px;
+}
+.preview-btn:hover{color:var(--blue)}
+
+/* Responsive */
+@media(max-width:900px){
+  .sidebar{width:56px}
+  .sb-logo,.sb-section,.sb-item span,.sb-user,.sb-bottom .sb-logout{display:none}
+  .sb-item{padding:14px;justify-content:center}
+  .sb-item .icon{width:auto}
+  .main-header,.panel{padding-left:24px;padding-right:24px}
+  .field-row,.field-row-3,.about-field-grid{grid-template-columns:1fr}
+  .modal{padding:28px 24px}
+}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- ════════ LOGIN ════════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">陳建築師事務所</div>
+    <div class="login-sub">管理後台 Admin</div>
+    <div class="login-field">
+      <label class="login-label">管理員帳號</label>
+      <input class="login-input" id="li-user" type="text" placeholder="輸入帳號" autocomplete="username">
+    </div>
+    <div class="login-field">
+      <label class="login-label">密碼</label>
+      <input class="login-input" id="li-pass" type="password" placeholder="輸入密碼" autocomplete="current-password">
+    </div>
+    <button class="login-btn" id="li-btn">登入 Login</button>
+    <div class="login-err" id="li-err"></div>
+    <div class="login-hint">此頁面僅供授權管理員使用<br>請勿將網址分享給他人</div>
+  </div>
+</div>
+
+<!-- ════════ ADMIN APP ════════ -->
+<div id="admin-app">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-main">Chen Architects</div>
+      <div class="sb-logo-sub">管理後台</div>
+      <div class="sb-badge">Admin</div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-section">內容管理</div>
+      <button class="sb-item active" data-panel="home-panel"><span class="icon">🏠</span><span>首頁設定</span></button>
+      <button class="sb-item" data-panel="about-panel"><span class="icon">👤</span><span>關於我們</span></button>
+      <button class="sb-item" data-panel="projects-panel"><span class="icon">🏛</span><span>作品管理</span></button>
+      <button class="sb-item" data-panel="honor-panel"><span class="icon">🏆</span><span>榮譽獎項</span></button>
+      <button class="sb-item" data-panel="contact-panel"><span class="icon">✉️</span><span>聯繫資訊</span></button>
+      <div class="sb-section" style="margin-top:16px">工具</div>
+      <button class="sb-item" id="sb-preview"><span class="icon">👁</span><span>預覽前台</span></button>
+    </nav>
+    <div class="sb-bottom">
+      <div class="sb-user" id="sb-user-label">管理員</div>
+      <button class="sb-logout" id="sb-logout">登出</button>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="main-header">
+      <div class="main-title" id="panel-heading">首頁設定</div>
+      <div class="header-actions">
+        <button class="btn btn-ghost btn-sm" id="btn-reset-all">↺ 重設全部</button>
+        <button class="btn btn-success" id="btn-save-all">💾 儲存並發布</button>
+      </div>
+    </div>
+
+    <!-- ── HOME PANEL ── -->
+    <div class="panel active" id="home-panel">
+      <div class="card">
+        <div class="card-head"><span class="card-title">首頁主視覺</span></div>
+        <div class="card-body">
+          <div class="field-group">
+            <label class="field-label">首頁背景圖片</label>
+            <div class="img-upload-box" id="home-bg-upload">
+              <img id="home-bg-preview" style="display:none" alt="背景">
+              <p>點擊上傳背景圖片（建議 1920×1080 或更大）</p>
+              <small>JPG / PNG / WebP · 留空則顯示預設漸層</small>
+            </div>
+            <input type="file" class="hidden-file" id="home-bg-file" accept="image/*">
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">首頁文字</span></div>
+        <div class="card-body">
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">事務所名稱（中文）</label>
+              <input class="field-input" id="f-logoMain" type="text">
+            </div>
+            <div class="field-group">
+              <label class="field-label">事務所名稱（英文）</label>
+              <input class="field-input" id="f-logoSub" type="text">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">標語第一行</label>
+              <input class="field-input" id="f-tagline1" type="text" placeholder="建築即詩語">
+            </div>
+            <div class="field-group">
+              <label class="field-label">標語第二行</label>
+              <input class="field-input" id="f-tagline2" type="text" placeholder="空間回應土地">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">成立年份說明</label>
+              <input class="field-input" id="f-est" type="text">
+            </div>
+            <div class="field-group">
+              <label class="field-label">進入按鈕文字</label>
+              <input class="field-input" id="f-enterTxt" type="text">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ABOUT PANEL ── -->
+    <div class="panel" id="about-panel">
+      <div class="card">
+        <div class="card-head"><span class="card-title">關於頁面 — 主圖</span></div>
+        <div class="card-body">
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">工作室照片</label>
+              <div class="img-upload-box" id="about-img-upload">
+                <img id="about-img-preview" style="display:none" alt="">
+                <p>點擊上傳工作室照片</p>
+              </div>
+              <input type="file" class="hidden-file" id="about-img-file" accept="image/*">
+            </div>
+            <div class="field-group">
+              <label class="field-label">建築師照片</label>
+              <div class="img-upload-box" id="principal-img-upload">
+                <img id="principal-img-preview" style="display:none" alt="">
+                <p>點擊上傳建築師照片</p>
+              </div>
+              <input type="file" class="hidden-file" id="principal-img-file" accept="image/*">
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">圖片說明文字</label>
+            <input class="field-input" id="f-aboutImgCap" type="text">
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">關於頁面 — 文字</span></div>
+        <div class="card-body">
+          <div class="field-group">
+            <label class="field-label">頁面標題</label>
+            <input class="field-input" id="f-aboutHeading" type="text">
+          </div>
+          <div class="field-group">
+            <label class="field-label">介紹段落一</label>
+            <textarea class="field-textarea" id="f-aboutP1" rows="3"></textarea>
+          </div>
+          <div class="field-group">
+            <label class="field-label">介紹段落二</label>
+            <textarea class="field-textarea" id="f-aboutP2" rows="3"></textarea>
+          </div>
+          <div class="field-group">
+            <label class="field-label">設計價值觀（四項）</label>
+            <div class="about-field-grid">
+              <div><input class="field-input" id="f-av1l" type="text" placeholder="項目一（中文）" style="margin-bottom:8px"><input class="field-input" id="f-av1v" type="text" placeholder="項目一（英文）"></div>
+              <div><input class="field-input" id="f-av2l" type="text" placeholder="項目二（中文）" style="margin-bottom:8px"><input class="field-input" id="f-av2v" type="text" placeholder="項目二（英文）"></div>
+              <div><input class="field-input" id="f-av3l" type="text" placeholder="項目三（中文）" style="margin-bottom:8px"><input class="field-input" id="f-av3v" type="text" placeholder="項目三（英文）"></div>
+              <div><input class="field-input" id="f-av4l" type="text" placeholder="項目四（中文）" style="margin-bottom:8px"><input class="field-input" id="f-av4v" type="text" placeholder="項目四（英文）"></div>
+            </div>
+          </div>
+          <div style="border-top:1px solid var(--rule);padding-top:24px;margin-top:8px">
+            <div class="card-title" style="margin-bottom:20px">主持建築師</div>
+            <div class="field-row">
+              <div class="field-group"><label class="field-label">姓名</label><input class="field-input" id="f-pName" type="text"></div>
+              <div class="field-group"><label class="field-label">職稱</label><input class="field-input" id="f-pTitle" type="text"></div>
+            </div>
+            <div class="field-group"><label class="field-label">個人簡介</label><textarea class="field-textarea" id="f-pBio" rows="3"></textarea></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PROJECTS PANEL ── -->
+    <div class="panel" id="projects-panel">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:20px">
+        <button class="btn btn-primary" id="btn-add-project">＋ 新增作品</button>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">作品列表</span><span style="font-size:.58rem;color:var(--dust)">可拖曳排序</span></div>
+        <table class="data-table" id="proj-table">
+          <thead><tr><th></th><th>縮圖</th><th>作品名稱</th><th>類型</th><th>年份</th><th>操作</th></tr></thead>
+          <tbody id="proj-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── HONOR PANEL ── -->
+    <div class="panel" id="honor-panel">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:20px">
+        <button class="btn btn-primary" id="btn-add-honor">＋ 新增獎項</button>
+      </div>
+      <div class="field-row" style="margin-bottom:20px">
+        <div class="card" style="margin:0">
+          <div class="card-body">
+            <div class="field-group" style="margin-bottom:0">
+              <label class="field-label">榮譽頁標題</label>
+              <input class="field-input" id="f-honorHeading" type="text">
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin:0">
+          <div class="card-body">
+            <div class="field-group" style="margin-bottom:0">
+              <label class="field-label">榮譽頁副文字</label>
+              <textarea class="field-textarea" id="f-honorSub" rows="3"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">獎項列表</span></div>
+        <table class="data-table" id="honor-table">
+          <thead><tr><th>年份</th><th>獎項名稱</th><th>作品</th><th>頒獎單位</th><th>操作</th></tr></thead>
+          <tbody id="honor-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── CONTACT PANEL ── -->
+    <div class="panel" id="contact-panel">
+      <div class="card">
+        <div class="card-head"><span class="card-title">聯繫頁面文字</span></div>
+        <div class="card-body">
+          <div class="field-group">
+            <label class="field-label">頁面標題</label>
+            <input class="field-input" id="f-contactHeading" type="text">
+          </div>
+          <div class="field-group">
+            <label class="field-label">頁面說明文字</label>
+            <textarea class="field-textarea" id="f-contactBody" rows="3"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">聯繫資訊</span></div>
+        <div class="card-body">
+          <div class="field-group"><label class="field-label">地址</label><input class="field-input" id="f-ciAddr" type="text"></div>
+          <div class="field-group"><label class="field-label">電話</label><input class="field-input" id="f-ciTel" type="tel"></div>
+          <div class="field-group"><label class="field-label">電子郵件</label><input class="field-input" id="f-ciEmail" type="email"></div>
+          <div class="field-group"><label class="field-label">辦公時間</label><input class="field-input" id="f-ciHours" type="text"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">頁尾</span></div>
+        <div class="card-body">
+          <div class="field-row">
+            <div class="field-group"><label class="field-label">頁尾名稱</label><input class="field-input" id="f-ftLogo" type="text"></div>
+            <div class="field-group"><label class="field-label">版權聲明</label><input class="field-input" id="f-ftCopy" type="text"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CHANGE PASSWORD PANEL ── -->
+    <div class="panel" id="pw-panel">
+      <div class="card" style="max-width:480px">
+        <div class="card-head"><span class="card-title">變更登入密碼</span></div>
+        <div class="card-body">
+          <div class="field-group"><label class="field-label">目前密碼</label><input class="field-input" id="f-old-pw" type="password"></div>
+          <div class="field-group"><label class="field-label">新密碼</label><input class="field-input" id="f-new-pw" type="password"></div>
+          <div class="field-group"><label class="field-label">確認新密碼</label><input class="field-input" id="f-new-pw2" type="password"></div>
+          <button class="btn btn-primary" id="btn-change-pw">變更密碼</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Project Modal -->
+<div id="modal-overlay">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">新增作品</div>
+    <div id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="modal-cancel">取消</button>
+      <button class="btn btn-primary" id="modal-submit">儲存</button>
+    </div>
+  </div>
+</div>
+<input type="file" class="hidden-file" id="modal-img-file" accept="image/*">
+
+<script>
+/* ══════════════════════════════
+   CONFIG — 修改這裡設定帳號密碼
+══════════════════════════════ */
+const ADMIN_USER = 'admin';           // ← 帳號（可改）
+const DEFAULT_PW  = 'chen2025!';      // ← 預設密碼（第一次登入後可在後台變更）
+const STORAGE_KEY = 'ca_admin_pw';   // 密碼存在 localStorage
+
+/* ══════════════════════════════
+   DEFAULT DATA
+══════════════════════════════ */
+const DEF_PROJECTS=[
+  {id:'p1',name:'信義聚落集合住宅',nameEn:'Xinyi Commune',type:'集合住宅',year:'2024',cat:'集合住宅 · Residential',desc:'以都市脈絡為設計依據，透過退縮、開口與綠廊的配置，回應周邊街道尺度。建築外牆採用清水混凝土與台灣原生石材，形塑低調而有力的立面語彙，並於各樓層設置半戶外共享平台，串連居民生活與自然採光。',loc:'台北信義',scale:'B3F+20F',area:'12,400㎡',img:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=900&q=80'},
+  {id:'p2',name:'松山文創園區修復計畫',nameEn:'Songshan Cultural Hub',type:'文化空間',year:'2023',cat:'文化空間 · Cultural',desc:'保留日治時期菸草工廠的工業記憶，在不破壞原有結構的前提下植入當代文化機能。以輕鋼結構與玻璃為主要介入材料，形成新舊並置的空間張力。',loc:'台北松山',scale:'歷史建築修復',area:'6,200㎡',img:'https://images.unsplash.com/photo-1518005020951-eccb494ad742?w=900&q=80'},
+  {id:'p3',name:'水岸辦公大樓',nameEn:'Riverside Office Tower',type:'商辦',year:'2023',cat:'商業辦公 · Commercial',desc:'面臨淡水河的辦公大樓設計，以水平線條強調對景關係，並採雙層通風外牆系統提升能源效率，獲台灣綠建築鑽石級認證。',loc:'新北板橋',scale:'B4F+28F',area:'18,700㎡',img:'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=900&q=80'},
+  {id:'p4',name:'南港實驗小學',nameEn:'Nangang Experimental School',type:'教育',year:'2022',cat:'教育設施 · Education',desc:'以孩子的視角出發重新定義校園空間。',loc:'台北南港',scale:'12班',area:'4,800㎡',img:'https://images.unsplash.com/photo-1478827387698-1527781a4887?w=900&q=80'},
+  {id:'p5',name:'淡水山居住宅',nameEn:'Danshui Hillside Retreat',type:'住宅',year:'2022',cat:'住宅設計 · Residential',desc:'順應山坡地形的獨棟住宅，讓每一個空間皆能擁有絕佳的淡水河口景觀。',loc:'新北淡水',scale:'地上3層',area:'620㎡',img:'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=900&q=80'},
+  {id:'p6',name:'中山綠徑住宅群',nameEn:'Zhongshan Green Corridor',type:'集合住宅',year:'2019',cat:'集合住宅 · Residential',desc:'三棟量體沿綠帶錯落配置，地面層全面開放為市民廣場，回饋城市公共空間。',loc:'台北中山',scale:'3棟/B3F+22F',area:'38,000㎡',img:'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=900&q=80'},
+];
+const DEF_HONORS=[
+  {id:'h1',year:'2024',org:'台灣建築獎\nTaiwan Architecture Award',award:'首獎 · First Prize',title:'信義聚落集合住宅',desc:'評審讚許其對都市紋理的敏銳回應，以及光線與材質間的詩意對話。'},
+  {id:'h2',year:'2023',org:'遠東建築獎\nFar Eastern Architecture Award',award:'既有建築改造類',title:'松山文創園區修復計畫',desc:'保留工業記憶的同時注入當代文化活力，獲評審一致好評。'},
+  {id:'h3',year:'2022',org:'FIABCI\nWorld Architecture Award',award:'住宅類 · Residential',title:'淡水山居住宅設計',desc:'國際評審高度評價其在地性與永續設計的完美融合。'},
+  {id:'h4',year:'2022',org:'台灣綠建築標章\nEEWH Diamond',award:'鑽石級認證',title:'水岸辦公大樓',desc:'雙層通風外牆系統大幅提升建築能源效率，達最高綠建築認證。'},
+  {id:'h5',year:'2021',org:'教育部\n優良校舍獎',award:'公立校舍類',title:'南港實驗小學',desc:'以孩子為主體的空間設計語彙，創造充滿生命力的學習環境。'},
+  {id:'h6',year:'2019',org:'MIPIM Asia Awards',award:'最佳住宅開發',title:'中山綠徑住宅群',desc:'亞洲頂尖地產盛典肯定其在城市綠廊規劃上的創新策略。'},
+];
+const DEF_TEXT={logoMain:'陳建築師事務所',logoSub:'Chen Architects Studio',tagline1:'建築即詩語',tagline2:'空間回應土地',est:'Established 1998 · Taipei',enterTxt:'進入網站 Enter',aboutHeading:'以建築回應土地的詩意',aboutP1:'陳建築師事務所自1998年創立於台北，秉持「空間即詩語」的設計哲學，致力於將場所精神、環境脈絡與人文情感融入每一件建築作品之中。',aboutP2:'我們相信，真正出色的建築不只是視覺上的美感，更是人與空間之間深刻對話的媒介——透過光線、材質與比例，讓建築成為生活的延伸與記憶的容器。',av1l:'場所精神',av1v:'Genius Loci',av2l:'環境永續',av2v:'Sustainability',av3l:'人文關懷',av3v:'Humanism',av4l:'工藝精神',av4v:'Craftsmanship',pName:'陳 明志',pTitle:'主持建築師 · Principal Architect',pBio:'畢業於成功大學建築系、美國哈佛大學設計研究所（GSD），具有逾26年建築設計與執行經驗，專長為集合住宅、文化公共設施及都市再生計畫。',aboutImgCap:'台北信義設計工作室 · 2006年遷入現址',honorHeading:'榮譽與肯定',honorSub:'二十餘年來，事務所的設計作品持續獲得國內外建築競賽與評審委員會的高度肯定。每一座獎項對我們而言，都是對設計堅持的最大鼓勵，也是未來繼續深耕品質的動力。',contactHeading:'開啟一段對話',contactBody:'每一個好的設計，都從一次真誠的對話開始。無論您有任何設計需求或合作提案，我們期待與您共同探索空間的無限可能。',ciAddr:'台北市信義區松仁路100號8樓',ciTel:'+886 (2) 2345-6789',ciEmail:'info@chenarchitects.com.tw',ciHours:'週一至週五　09:00 — 18:00',ftLogo:'陳建築師事務所',ftCopy:'© 2025 Chen Architects Studio. All Rights Reserved.'};
+
+/* ── State ── */
+let projects=JSON.parse(localStorage.getItem('ca_projects')||'null')||JSON.parse(JSON.stringify(DEF_PROJECTS));
+let honors=JSON.parse(localStorage.getItem('ca_honors')||'null')||JSON.parse(JSON.stringify(DEF_HONORS));
+let txt=Object.assign({},DEF_TEXT,JSON.parse(localStorage.getItem('ca_text')||'{}'));
+let imgs=JSON.parse(localStorage.getItem('ca_imgs')||'{}');
+let modalMode=null,editingId=null,pendingModalImg=null;
+
+/* ══════════════════════════════
+   LOGIN
+══════════════════════════════ */
+const loginScreen=document.getElementById('login-screen');
+const adminApp=document.getElementById('admin-app');
+
+function getPw(){return localStorage.getItem(STORAGE_KEY)||DEFAULT_PW}
+
+document.getElementById('li-btn').addEventListener('click',doLogin);
+document.getElementById('li-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+function doLogin(){
+  const u=document.getElementById('li-user').value.trim();
+  const p=document.getElementById('li-pass').value;
+  const err=document.getElementById('li-err');
+  if(u===ADMIN_USER && p===getPw()){
+    loginScreen.classList.add('hide');
+    adminApp.classList.add('show');
+    document.getElementById('sb-user-label').textContent=ADMIN_USER;
+    loadAllFields();
+    renderProjTable();
+    renderHonorTable();
+    setTimeout(()=>loginScreen.remove(),600);
+  } else {
+    err.textContent='帳號或密碼錯誤，請再試一次。';
+    document.getElementById('li-pass').value='';
+    setTimeout(()=>err.textContent='',3000);
+  }
+}
+
+document.getElementById('sb-logout').addEventListener('click',()=>{
+  if(!confirm('確定登出？'))return;
+  location.reload();
+});
+
+/* ══════════════════════════════
+   SIDEBAR NAV
+══════════════════════════════ */
+const panelTitles={'home-panel':'首頁設定','about-panel':'關於我們','projects-panel':'作品管理','honor-panel':'榮譽獎項','contact-panel':'聯繫資訊','pw-panel':'變更密碼'};
+document.querySelectorAll('[data-panel]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.panel).classList.add('active');
+    document.getElementById('panel-heading').textContent=panelTitles[btn.dataset.panel]||'';
+  });
+});
+document.getElementById('sb-preview').addEventListener('click',()=>window.open('index.html','_blank'));
+
+/* ══════════════════════════════
+   LOAD FIELDS FROM STATE
+══════════════════════════════ */
+function loadAllFields(){
+  Object.keys(txt).forEach(k=>{
+    const el=document.getElementById('f-'+k);
+    if(el)el.value=txt[k]||'';
+  });
+  // images
+  ['home-bg','about-img','principal-img'].forEach(k=>{
+    const imgKey=k.replace(/-/g,'').replace('img','Img').replace('hombg','homeBg');
+    const realKey=k==='home-bg'?'homeBg':k==='about-img'?'aboutImg':'principalImg';
+    const prev=document.getElementById(k+'-preview');
+    if(imgs[realKey]&&prev){prev.src=imgs[realKey];prev.style.display='block';}
+  });
+}
+
+/* ══════════════════════════════
+   IMAGE UPLOADS
+══════════════════════════════ */
+function setupImgUpload(boxId,fileId,previewId,storeKey){
+  document.getElementById(boxId).addEventListener('click',()=>document.getElementById(fileId).click());
+  document.getElementById(fileId).addEventListener('change',function(){
+    const file=this.files[0];if(!file)return;
+    const r=new FileReader();
+    r.onload=e=>{
+      imgs[storeKey]=e.target.result;
+      const prev=document.getElementById(previewId);
+      prev.src=e.target.result;prev.style.display='block';
+    };
+    r.readAsDataURL(file);this.value='';
+  });
+}
+setupImgUpload('home-bg-upload','home-bg-file','home-bg-preview','homeBg');
+setupImgUpload('about-img-upload','about-img-file','about-img-preview','aboutImg');
+setupImgUpload('principal-img-upload','principal-img-file','principal-img-preview','principalImg');
+
+/* ══════════════════════════════
+   SAVE ALL
+══════════════════════════════ */
+document.getElementById('btn-save-all').addEventListener('click',saveAll);
+function saveAll(){
+  // collect text fields
+  const keys=Object.keys(DEF_TEXT);
+  keys.forEach(k=>{
+    const el=document.getElementById('f-'+k);
+    if(el)txt[k]=el.value;
+  });
+  // rebuild tagline for frontend (combines tagline1 + tagline2)
+  txt.tagline=`${txt.tagline1||'建築即詩語'}<em></em><br>${txt.tagline2||'空間回應土地'}`;
+  localStorage.setItem('ca_text',JSON.stringify(txt));
+  localStorage.setItem('ca_projects',JSON.stringify(projects));
+  localStorage.setItem('ca_honors',JSON.stringify(honors));
+  localStorage.setItem('ca_imgs',JSON.stringify(imgs));
+  toast('✓ 已儲存並發布！前台內容已更新。');
+}
+
+document.getElementById('btn-reset-all').addEventListener('click',()=>{
+  if(!confirm('確定重設所有內容至預設值？此動作無法還原。'))return;
+  localStorage.removeItem('ca_text');localStorage.removeItem('ca_projects');
+  localStorage.removeItem('ca_honors');localStorage.removeItem('ca_imgs');
+  location.reload();
+});
+
+/* ══════════════════════════════
+   PROJECTS TABLE
+══════════════════════════════ */
+function renderProjTable(){
+  const tbody=document.getElementById('proj-tbody');
+  tbody.innerHTML='';
+  projects.forEach((p,i)=>{
+    const tr=document.createElement('tr');
+    tr.dataset.id=p.id;
+    tr.innerHTML=`
+      <td><span class="drag-handle" title="拖曳排序">⠿</span></td>
+      <td><img class="proj-img-thumb" src="${p.img}" alt=""></td>
+      <td><strong style="font-size:.82rem">${p.name}</strong><br><span style="font-size:.65rem;color:var(--dust)">${p.nameEn}</span></td>
+      <td><span class="tag">${p.type}</span></td>
+      <td style="color:var(--dust);font-size:.8rem">${p.year}</td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="editProject('${p.id}')">編輯</button>
+        <button class="btn btn-danger btn-sm" onclick="delProject('${p.id}')" style="margin-left:6px">刪除</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+  initDrag('proj-tbody',projects);
+}
+
+window.editProject=function(id){
+  const p=projects.find(x=>x.id===id)||null;
+  modalMode='project';editingId=id;pendingModalImg=p?p.img:null;
+  document.getElementById('modal-title').textContent=p?'編輯作品':'新增作品';
+  document.getElementById('modal-body').innerHTML=projFormHTML(p);
+  document.getElementById('modal-img-file').onchange=function(){
+    const file=this.files[0];if(!file)return;
+    const r=new FileReader();r.onload=e=>{pendingModalImg=e.target.result;const pv=document.getElementById('modal-img-pv');if(pv){pv.src=e.target.result;pv.style.display='block';}};r.readAsDataURL(file);this.value='';
+  };
+  document.getElementById('modal-img-upload-box').addEventListener('click',()=>document.getElementById('modal-img-file').click());
+  document.getElementById('modal-overlay').classList.add('open');
+};
+
+window.delProject=function(id){
+  if(!confirm('確定刪除此作品？'))return;
+  projects=projects.filter(p=>p.id!==id);
+  renderProjTable();
+};
+
+document.getElementById('btn-add-project').addEventListener('click',()=>editProject(null));
+
+function projFormHTML(p){
+  const img=p?p.img:'';
+  return`
+  <div class="field-row">
+    <div class="field-group"><label class="field-label">作品名稱（中文）</label><input class="field-input" id="mf-name" value="${e(p?.name)}"></div>
+    <div class="field-group"><label class="field-label">作品名稱（英文）</label><input class="field-input" id="mf-nameEn" value="${e(p?.nameEn)}"></div>
+  </div>
+  <div class="field-row-3">
+    <div class="field-group"><label class="field-label">類型</label><input class="field-input" id="mf-type" value="${e(p?.type)}"></div>
+    <div class="field-group"><label class="field-label">年份</label><input class="field-input" id="mf-year" value="${e(p?.year)}"></div>
+    <div class="field-group"><label class="field-label">分類標籤</label><input class="field-input" id="mf-cat" value="${e(p?.cat)}"></div>
+  </div>
+  <div class="field-row-3">
+    <div class="field-group"><label class="field-label">地點</label><input class="field-input" id="mf-loc" value="${e(p?.loc)}"></div>
+    <div class="field-group"><label class="field-label">規模</label><input class="field-input" id="mf-scale" value="${e(p?.scale)}"></div>
+    <div class="field-group"><label class="field-label">面積</label><input class="field-input" id="mf-area" value="${e(p?.area)}"></div>
+  </div>
+  <div class="field-group"><label class="field-label">作品說明</label><textarea class="field-textarea" id="mf-desc" rows="4">${e(p?.desc)}</textarea></div>
+  <div class="field-group">
+    <label class="field-label">作品照片</label>
+    <div class="img-upload-box" id="modal-img-upload-box">
+      <img id="modal-img-pv" src="${img}" style="${img?'display:block':'display:none'};max-height:120px;margin:0 auto 8px" alt="">
+      <p>點擊上傳照片（JPG / PNG）</p>
+    </div>
+    <input class="field-input" id="mf-img-url" value="${img.startsWith('http')?img:''}" placeholder="或直接貼上圖片網址" style="margin-top:8px">
+  </div>`;
+}
+
+/* ══════════════════════════════
+   HONORS TABLE
+══════════════════════════════ */
+function renderHonorTable(){
+  const tbody=document.getElementById('honor-tbody');
+  tbody.innerHTML='';
+  honors.forEach(h=>{
+    const tr=document.createElement('tr');tr.dataset.id=h.id;
+    tr.innerHTML=`
+      <td style="font-family:var(--ff-serif);font-size:1rem;color:var(--dust)">${h.year}</td>
+      <td><strong style="font-size:.82rem">${h.award}</strong></td>
+      <td style="font-size:.8rem">${h.title}</td>
+      <td style="font-size:.72rem;color:var(--dust)">${h.org.replace(/\n/g,' / ')}</td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="editHonor('${h.id}')">編輯</button>
+        <button class="btn btn-danger btn-sm" onclick="delHonor('${h.id}')" style="margin-left:6px">刪除</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+window.editHonor=function(id){
+  const h=honors.find(x=>x.id===id)||null;
+  modalMode='honor';editingId=id;
+  document.getElementById('modal-title').textContent=h?'編輯獎項':'新增獎項';
+  document.getElementById('modal-body').innerHTML=`
+  <div class="field-row">
+    <div class="field-group"><label class="field-label">年份</label><input class="field-input" id="mf-year" value="${e(h?.year)}"></div>
+    <div class="field-group"><label class="field-label">頒獎單位</label><input class="field-input" id="mf-org" value="${e(h?.org?.replace(/\n/g,' '))}"></div>
+  </div>
+  <div class="field-group"><label class="field-label">獎項名稱</label><input class="field-input" id="mf-award" value="${e(h?.award)}"></div>
+  <div class="field-group"><label class="field-label">獲獎作品</label><input class="field-input" id="mf-title" value="${e(h?.title)}"></div>
+  <div class="field-group"><label class="field-label">說明</label><textarea class="field-textarea" id="mf-desc" rows="3">${e(h?.desc)}</textarea></div>`;
+  document.getElementById('modal-overlay').classList.add('open');
+};
+
+window.delHonor=function(id){
+  if(!confirm('確定刪除此獎項？'))return;
+  honors=honors.filter(h=>h.id!==id);renderHonorTable();
+};
+document.getElementById('btn-add-honor').addEventListener('click',()=>editHonor(null));
+
+/* ── Modal submit ── */
+document.getElementById('modal-submit').addEventListener('click',()=>{
+  const g=id=>{const el=document.getElementById(id);return el?el.value.trim():''};
+  if(modalMode==='project'){
+    const name=g('mf-name');if(!name){toast('請填寫作品名稱','err');return;}
+    const imgSrc=pendingModalImg||(g('mf-img-url')||'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=900&q=80');
+    const data={id:editingId||('p'+Date.now()),name,nameEn:g('mf-nameEn')||name,type:g('mf-type')||'—',year:g('mf-year')||'—',cat:g('mf-cat')||g('mf-type')||'—',loc:g('mf-loc')||'—',scale:g('mf-scale')||'—',area:g('mf-area')||'—',desc:g('mf-desc'),img:imgSrc};
+    if(editingId){const i=projects.findIndex(p=>p.id===editingId);if(i>-1)projects[i]=data;else projects.push(data);}
+    else projects.push(data);
+    renderProjTable();
+  } else {
+    const title=g('mf-title');if(!title){toast('請填寫作品名稱','err');return;}
+    const data={id:editingId||('h'+Date.now()),year:g('mf-year')||'—',org:g('mf-org')||'—',award:g('mf-award')||'—',title,desc:g('mf-desc')};
+    if(editingId){const i=honors.findIndex(h=>h.id===editingId);if(i>-1)honors[i]=data;else honors.push(data);}
+    else honors.push(data);
+    renderHonorTable();
+  }
+  closeModal();
+});
+document.getElementById('modal-cancel').addEventListener('click',closeModal);
+document.getElementById('modal-overlay').addEventListener('click',e=>{if(e.target===document.getElementById('modal-overlay'))closeModal();});
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open');pendingModalImg=null;editingId=null;}
+
+/* ── Change password ── */
+document.getElementById('btn-change-pw').addEventListener('click',()=>{
+  const old=document.getElementById('f-old-pw').value;
+  const n1=document.getElementById('f-new-pw').value;
+  const n2=document.getElementById('f-new-pw2').value;
+  if(old!==getPw()){toast('目前密碼錯誤','err');return;}
+  if(n1.length<6){toast('新密碼至少 6 個字元','err');return;}
+  if(n1!==n2){toast('兩次密碼不一致','err');return;}
+  localStorage.setItem(STORAGE_KEY,n1);
+  toast('密碼已更新！');
+  document.getElementById('f-old-pw').value='';
+  document.getElementById('f-new-pw').value='';
+  document.getElementById('f-new-pw2').value='';
+});
+
+/* ══════════════════════════════
+   DRAG & DROP SORT
+══════════════════════════════ */
+function initDrag(tbodyId,arr){
+  const tbody=document.getElementById(tbodyId);
+  let dragEl=null;
+  tbody.querySelectorAll('tr').forEach(tr=>{
+    tr.querySelector('.drag-handle')?.addEventListener('mousedown',()=>{tr.draggable=true;});
+    tr.addEventListener('dragstart',()=>{dragEl=tr;tr.classList.add('dragging');});
+    tr.addEventListener('dragend',()=>{tr.classList.remove('dragging');tr.draggable=false;dragEl=null;saveOrder(tbodyId,arr);});
+    tr.addEventListener('dragover',e=>{e.preventDefault();if(dragEl&&dragEl!==tr){const r=tr.getBoundingClientRect();const mid=r.top+r.height/2;if(e.clientY<mid)tbody.insertBefore(dragEl,tr);else tbody.insertBefore(dragEl,tr.nextSibling);}});
+  });
+}
+function saveOrder(tbodyId,arr){
+  const tbody=document.getElementById(tbodyId);
+  const ids=[...tbody.querySelectorAll('tr')].map(tr=>tr.dataset.id);
+  const reordered=ids.map(id=>arr.find(x=>x.id===id)).filter(Boolean);
+  if(tbodyId==='proj-tbody'){projects.length=0;reordered.forEach(p=>projects.push(p));}
+  else{honors.length=0;reordered.forEach(h=>honors.push(h));}
+}
+
+/* ══════════════════════════════
+   UTILS
+══════════════════════════════ */
+function e(s){return(s||'').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function toast(msg,type){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='show'+(type==='err'?' err':'');
+  setTimeout(()=>t.className='',3000);
+}
+</script>
+</body>
+</html>

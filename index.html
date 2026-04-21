@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>陳建築師事務所 | Chen Architects</title>
+<meta name="description" content="陳建築師事務所 — 以建築回應土地的詩意，集合住宅、商辦文化、公共工程設計。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Noto+Serif+TC:wght@200;300;400&family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{font-size:16px}
+:root{
+  --black:#111110;--ink:#2a2a28;--ash:#555550;--dust:#9a9a94;
+  --mist:#c8c8c2;--rule:#e0dfd9;--paper:#f4f3ef;--white:#ffffff;
+  --accent:#8a7a64;
+  --ff-serif:'Cormorant Garamond','Noto Serif TC',serif;
+  --ff-sans:'Montserrat','Noto Serif TC',sans-serif;
+  --ease:cubic-bezier(0.4,0,0.2,1);
+}
+body{background:var(--white);color:var(--ink);font-family:var(--ff-sans);font-weight:300;overflow-x:hidden}
+
+/* ── PAGE SYSTEM ── */
+.page{position:fixed;inset:0;background:var(--white);opacity:0;pointer-events:none;transition:opacity .5s var(--ease);z-index:1;overflow-y:auto;overflow-x:hidden}
+.page.active{opacity:1;pointer-events:all;z-index:2}
+#page-home{overflow:hidden}
+
+/* ══════════════════════════
+   NAV — 永遠白底（首頁改為圖片在nav下方）
+══════════════════════════ */
+nav{position:fixed;top:0;left:0;right:0;z-index:800;display:flex;align-items:center;justify-content:space-between;padding:20px 64px;background:var(--white);border-bottom:1px solid var(--rule);transition:padding .4s var(--ease)}
+.nav-logo{background:none;border:none;padding:0;text-align:left;color:var(--black);cursor:pointer}
+.nav-logo-main{font-family:var(--ff-serif);font-size:1.05rem;font-weight:400;letter-spacing:.12em;display:block;line-height:1.2}
+.nav-logo-sub{font-size:.5rem;letter-spacing:.3em;color:var(--accent);font-family:var(--ff-sans);display:block;margin-top:3px}
+.nav-menu{display:flex;gap:0;list-style:none}
+.nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:80px;padding:0 20px;background:none;border:none;cursor:pointer;font-family:var(--ff-sans);position:relative;transition:color .3s}
+.nav-item::after{content:'';position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);width:0;height:1px;background:var(--black);transition:width .4s var(--ease)}
+.nav-item:hover::after,.nav-item.active::after{width:calc(100% - 40px)}
+.nav-zh{font-size:.7rem;letter-spacing:.12em;color:var(--ink);font-family:var(--ff-serif);font-weight:400;line-height:1;transition:color .3s}
+.nav-en{font-size:.48rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dust);font-family:var(--ff-sans);font-weight:300;line-height:1;transition:color .3s}
+.nav-item:hover .nav-zh,.nav-item.active .nav-zh{color:var(--black)}
+.nav-item:hover .nav-en,.nav-item.active .nav-en{color:var(--accent)}
+.nav-toggle{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px}
+.nav-toggle span{display:block;width:22px;height:1px;background:var(--black);transition:all .3s}
+.mob-drawer{position:fixed;inset:0;z-index:700;background:var(--white);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;opacity:0;pointer-events:none;transition:opacity .4s var(--ease)}
+.mob-drawer.open{opacity:1;pointer-events:all}
+.mob-item{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:none;cursor:pointer}
+.mob-item .mob-zh{font-family:var(--ff-serif);font-size:2rem;font-weight:300;color:var(--black);letter-spacing:.08em;transition:color .3s}
+.mob-item .mob-en{font-size:.55rem;letter-spacing:.28em;text-transform:uppercase;color:var(--dust);font-family:var(--ff-sans);transition:color .3s}
+.mob-item:hover .mob-zh,.mob-item:hover .mob-en{color:var(--accent)}
+
+/* ══════════════════════════
+   HOME — 全螢幕輪播
+   bioarch 風格：圓點 + 左右箭頭 + 滑動
+══════════════════════════ */
+#page-home{
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.home-nav-spacer{height:61px;flex-shrink:0}/* nav 高度佔位，與 nav padding 對應 */
+
+/* 主照片區：完整填滿剩餘高度 */
+.home-main{
+  flex:1;
+  position:relative;
+  overflow:hidden;
+  background:var(--black);
+  /* 讓 touch 事件可以被 JS 截取 */
+  touch-action:pan-y;
+}
+
+/* 輪播 track — 水平排列，translate 切換 */
+.slideshow{
+  position:absolute;inset:0;
+  display:flex;
+  transition:transform .75s cubic-bezier(.77,0,.18,1);
+  will-change:transform;
+}
+.slide{
+  flex-shrink:0;
+  width:100%;height:100%;
+  position:relative;
+}
+.slide img{
+  width:100%;height:100%;
+  object-fit:cover;display:block;
+  /* 靜止時的 Ken Burns，只對 active 啟動 */
+  transition:transform 8s ease-in-out;
+}
+.slide.active img{transform:scale(1.04)}
+.slide:not(.active) img{transform:scale(1)}
+
+/* 左右箭頭 */
+.slide-arrow{
+  position:absolute;top:50%;transform:translateY(-50%);
+  z-index:10;
+  width:48px;height:48px;
+  background:rgba(255,255,255,.18);
+  backdrop-filter:blur(4px);
+  border:1px solid rgba(255,255,255,.3);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+  transition:background .3s,border-color .3s;
+  color:#fff;font-size:1rem;
+  user-select:none;
+}
+.slide-arrow:hover{
+  background:rgba(255,255,255,.35);
+  border-color:rgba(255,255,255,.6);
+}
+.slide-arrow-prev{left:28px}
+.slide-arrow-next{right:28px}
+/* 箭頭 SVG */
+.slide-arrow svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* 圓點指示器 */
+.slide-dots{
+  position:absolute;
+  bottom:22px;left:50%;transform:translateX(-50%);
+  display:flex;gap:8px;z-index:10;
+}
+.slide-dot{
+  width:8px;height:8px;
+  border-radius:50%;
+  background:rgba(255,255,255,.4);
+  border:none;padding:0;cursor:pointer;
+  transition:background .35s,transform .35s;
+}
+.slide-dot.active{
+  background:#fff;
+  transform:scale(1.25);
+}
+
+/* ══════════════════════════
+   SHARED
+══════════════════════════ */
+.pg-wrap{max-width:1200px;margin:0 auto;padding:100px 64px}
+.eyebrow{display:flex;align-items:center;gap:18px;font-size:.56rem;letter-spacing:.36em;text-transform:uppercase;color:var(--dust);margin-bottom:56px}
+.eyebrow::before{content:'';display:block;width:32px;height:1px;background:var(--mist)}
+.section-heading{font-family:var(--ff-serif);font-size:clamp(1.9rem,3.2vw,3.4rem);font-weight:300;line-height:1.15;letter-spacing:.01em;color:var(--black)}
+.section-heading em{font-style:italic;color:var(--accent)}
+
+/* ══════════════════════════
+   ABOUT
+══════════════════════════ */
+#page-about{padding-top:100px}
+.about-layout{max-width:760px}
+.about-text{font-size:.88rem;line-height:2.15;color:var(--ash);letter-spacing:.04em;margin-bottom:24px}
+.about-rule{width:36px;height:1px;background:var(--accent);margin:44px 0}
+
+/* ① 設計價值觀：回復上上版本（純文字，無格線框） */
+.about-values{display:grid;grid-template-columns:1fr 1fr;gap:20px 32px;margin-top:44px;padding-top:40px;border-top:1px solid var(--rule)}
+.av-label{font-size:.56rem;letter-spacing:.22em;text-transform:uppercase;color:var(--dust);margin-bottom:5px}
+.av-val{font-family:var(--ff-serif);font-size:1rem;font-weight:300;color:var(--black);line-height:1.4}
+
+/* 主持建築師 */
+.about-principal{margin-top:56px;padding-top:44px;border-top:1px solid var(--rule)}
+.p-name{font-family:var(--ff-serif);font-size:1.4rem;font-weight:400;color:var(--black);letter-spacing:.05em;margin-bottom:6px}
+.p-title{font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+.p-bio{font-size:.84rem;line-height:2;color:var(--ash);letter-spacing:.04em;max-width:600px}
+
+/* ══════════════════════════════════════════════
+   PROJECTS — 分類頁籤 + 照片格線（無隔線）
+══════════════════════════════════════════════ */
+#page-projects{padding-top:100px}
+
+.proj-header{padding:60px 64px 0}
+.proj-header .eyebrow{margin-bottom:36px}
+
+/* 分類頁籤 — 橫向標籤列 */
+.proj-tabs{
+  display:flex;gap:0;
+  border-bottom:1px solid var(--rule);
+  padding:0 64px;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.proj-tabs::-webkit-scrollbar{display:none}
+.proj-tab{
+  position:relative;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:20px 28px;min-width:fit-content;
+  background:none;border:none;cursor:pointer;
+  font-family:var(--ff-sans);
+  transition:color .3s;
+  flex-shrink:0;
+}
+.proj-tab::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;
+  height:2px;background:var(--black);
+  transform:scaleX(0);transition:transform .4s var(--ease);
+}
+.proj-tab.active::after{transform:scaleX(1)}
+.pt-zh{font-size:.8rem;letter-spacing:.1em;color:var(--ash);transition:color .3s;font-family:var(--ff-serif);font-weight:400}
+.pt-en{font-size:.48rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mist);transition:color .3s}
+.proj-tab:hover .pt-zh,.proj-tab.active .pt-zh{color:var(--black)}
+.proj-tab:hover .pt-en,.proj-tab.active .pt-en{color:var(--accent)}
+
+/* 分類面板 */
+.proj-section{display:none;padding:48px 64px 80px}
+.proj-section.active{display:block}
+
+/* 照片格線 — 3欄瀑布式，無隔線 */
+.proj-grid{
+  columns:3;
+  column-gap:16px;
+}
+.proj-card{
+  break-inside:avoid;
+  margin-bottom:16px;
+  position:relative;overflow:hidden;
+  cursor:pointer;
+  background:var(--paper);
+  display:block;
+}
+.proj-card-img{
+  width:100%;display:block;
+  object-fit:cover;
+  transition:transform .6s var(--ease),filter .5s;
+  filter:grayscale(8%);
+}
+/* 交錯高度讓格線更有韻律 */
+.proj-card:nth-child(3n+1) .proj-card-img{aspect-ratio:4/3}
+.proj-card:nth-child(3n+2) .proj-card-img{aspect-ratio:3/4}
+.proj-card:nth-child(3n+3) .proj-card-img{aspect-ratio:1/1}
+
+.proj-card:hover .proj-card-img{transform:scale(1.04);filter:grayscale(0%)}
+
+/* 名稱覆蓋層 — hover 時淡入 */
+.proj-card-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(17,17,16,.72) 0%,transparent 55%);
+  opacity:0;transition:opacity .4s var(--ease);
+  display:flex;align-items:flex-end;
+  padding:20px 22px;
+}
+.proj-card:hover .proj-card-overlay{opacity:1}
+.proj-card-name{
+  font-family:var(--ff-serif);font-size:1.05rem;font-weight:300;
+  color:#fff;line-height:1.3;letter-spacing:.04em;
+}
+
+/* 名稱也顯示在卡片下方（常態可見） */
+.proj-card-caption{
+  padding:12px 0 4px;
+}
+.proj-card-caption-name{
+  font-family:var(--ff-serif);font-size:.95rem;font-weight:300;
+  color:var(--black);line-height:1.3;letter-spacing:.03em;
+  transition:color .3s;
+}
+.proj-card:hover .proj-card-caption-name{color:var(--accent)}
+.proj-card-caption-en{
+  font-size:.54rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--dust);margin-top:4px;
+}
+
+/* ══════════════════════════
+   HONOR — 照片格線，無隔線，只顯示獎項名稱+作品名稱
+══════════════════════════ */
+#page-honor{padding-top:100px}
+.honor-header{padding:60px 64px 56px;border-bottom:1px solid var(--rule)}
+.honor-header-inner{display:flex;align-items:flex-end;justify-content:space-between;gap:60px}
+.honor-sub{font-size:.82rem;line-height:1.95;color:var(--ash);letter-spacing:.04em;max-width:480px}
+
+/* 照片格線：單欄，全寬顯示 */
+.honor-grid{
+  padding:56px 64px 80px;
+  display:flex;
+  flex-direction:column;
+  gap:64px;
+}
+.honor-card{
+  background:transparent;cursor:default;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:48px;
+  align-items:center;
+}
+.honor-card:nth-child(even) .honor-card-img-wrap{order:2}
+.honor-card:nth-child(even) .honor-card-body{order:1}
+.honor-card-img-wrap{width:100%;aspect-ratio:16/9;overflow:hidden;background:var(--paper)}
+.honor-card-img{width:100%;height:100%;object-fit:cover;filter:grayscale(12%);transition:transform .6s var(--ease),filter .5s;display:block}
+.honor-card:hover .honor-card-img{transform:scale(1.03);filter:grayscale(0%)}
+.honor-card-img-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--paper);color:var(--mist);font-size:2rem}
+.honor-card-body{}
+
+/* ③ 只保留第一行（獎項名稱）+ 第二行（作品名稱），刪第三行 */
+.honor-card-award{
+  font-size:.56rem;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:6px;
+}
+.honor-card-title{
+  font-family:var(--ff-serif);font-size:1rem;font-weight:300;
+  color:var(--black);line-height:1.4;
+}
+/* honor-card-org 移除，不再顯示 */
+
+/* ══════════════════════════
+   CONTACT — 回復上上版（左右雙欄，左邊資訊右邊無表單）
+══════════════════════════ */
+#page-contact{padding-top:100px}
+
+/* ② 聯繫：恢復上上版的單欄資訊設計 */
+.contact-wrap{padding:80px 64px 100px;max-width:680px}
+.contact-body-txt{font-size:.88rem;line-height:2.1;color:var(--ash);letter-spacing:.04em;margin-bottom:56px}
+
+.ci-list{display:flex;flex-direction:column}
+.ci-row{display:grid;grid-template-columns:76px 1fr;gap:16px;padding:20px 0;border-top:1px solid var(--rule)}
+.ci-row:last-child{border-bottom:1px solid var(--rule)}
+.ci-key{font-size:.52rem;letter-spacing:.22em;text-transform:uppercase;color:var(--dust);padding-top:3px}
+.ci-val{font-size:.84rem;line-height:1.7;color:var(--ash);letter-spacing:.04em}
+
+.map-bar{display:none}
+
+/* ══════════════════════════
+   FOOTER
+══════════════════════════ */
+.ft{background:var(--black);padding:34px 64px;display:flex;align-items:center;justify-content:space-between}
+.ft-logo{font-family:var(--ff-serif);font-size:.9rem;font-weight:300;color:rgba(255,255,255,.5);letter-spacing:.12em}
+.ft-copy{font-size:.52rem;letter-spacing:.15em;color:rgba(255,255,255,.22)}
+.ft-soc{display:flex;gap:26px}
+.ft-soc span{font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.32)}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .85s var(--ease),transform .85s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.rv1{transition-delay:.08s}.rv2{transition-delay:.18s}.rv3{transition-delay:.3s}.rv4{transition-delay:.42s}.rv5{transition-delay:.54s}.rv6{transition-delay:.66s}
+
+/* ══════════════════════════
+   RESPONSIVE
+══════════════════════════ */
+@media(max-width:1024px){
+  nav{padding-left:40px;padding-right:40px}
+  .nav-item{min-width:60px;padding:0 12px}
+  .home-nav-spacer{height:61px}
+  .slide-arrow{width:40px;height:40px}
+  .pg-wrap,.proj-header,.proj-tabs,.proj-section,.honor-header,.honor-grid,.contact-wrap{padding-left:40px;padding-right:40px}
+  .proj-grid{columns:2}
+  .honor-card{gap:32px}
+  .ft{flex-direction:column;gap:14px;text-align:center}
+}
+@media(max-width:768px){
+  nav{padding:14px 24px}
+  .nav-menu{display:none}.nav-toggle{display:flex}
+  .home-nav-spacer{height:53px}
+  .slide-arrow{width:36px;height:36px;font-size:.85rem}
+  .slide-arrow-prev{left:14px}
+  .slide-arrow-next{right:14px}
+  .slide-arrow svg{width:14px;height:14px}
+  .slide-dots{bottom:16px;gap:6px}
+  .slide-dot{width:6px;height:6px}
+  .pg-wrap,.proj-header,.proj-section,.honor-header,.honor-grid,.contact-wrap{padding-left:24px;padding-right:24px}
+  .proj-tabs{padding:0 24px}
+  .proj-tab{padding:16px 14px}
+  .proj-grid{columns:1}
+  .about-values{grid-template-columns:1fr 1fr}
+  .honor-grid{padding:40px 24px;gap:48px}
+  .honor-card{grid-template-columns:1fr !important;gap:16px}
+  .honor-card:nth-child(even) .honor-card-img-wrap{order:0}
+  .honor-card:nth-child(even) .honor-card-body{order:0}
+  .honor-card-img-wrap{aspect-ratio:16/9}
+  .honor-header-inner{flex-direction:column;gap:20px}
+  .ft{padding:26px 24px}
+}
+@media(max-width:480px){
+  .honor-grid{padding:32px 24px;gap:40px}
+}
+  .proj-grid{columns:1}
+  .about-values{grid-template-columns:1fr 1fr}
+  .honor-grid{grid-template-columns:repeat(2,1fr);gap:24px 16px;padding:32px 24px}
+  .honor-header-inner{flex-direction:column;gap:20px}
+  .ft{padding:26px 24px}
+}
+@media(max-width:480px){
+  .honor-grid{grid-template-columns:1fr}
+  .thumb-strip-info{display:none}
+  .thumb{width:44px;height:30px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <button class="nav-logo" data-page="home">
+    <span class="nav-logo-main" id="d-logoMain">陳建築師事務所</span>
+    <span class="nav-logo-sub" id="d-logoSub">Chen Architects Studio</span>
+  </button>
+  <ul class="nav-menu">
+    <li><button class="nav-item nl" data-page="about"><span class="nav-zh">關於</span><span class="nav-en">About</span></button></li>
+    <li><button class="nav-item nl" data-page="projects"><span class="nav-zh">作品</span><span class="nav-en">Projects</span></button></li>
+    <li><button class="nav-item nl" data-page="honor"><span class="nav-zh">榮譽</span><span class="nav-en">Honor</span></button></li>
+    <li><button class="nav-item nl" data-page="contact"><span class="nav-zh">聯繫</span><span class="nav-en">Contact</span></button></li>
+  </ul>
+  <button class="nav-toggle" id="navToggle"><span></span><span></span><span></span></button>
+</nav>
+
+<div class="mob-drawer" id="mobDrawer">
+  <button class="mob-item" data-page="about"><span class="mob-zh">關於</span><span class="mob-en">About</span></button>
+  <button class="mob-item" data-page="projects"><span class="mob-zh">作品</span><span class="mob-en">Projects</span></button>
+  <button class="mob-item" data-page="honor"><span class="mob-zh">榮譽</span><span class="mob-en">Honor</span></button>
+  <button class="mob-item" data-page="contact"><span class="mob-zh">聯繫</span><span class="mob-en">Contact</span></button>
+</div>
+
+<!-- ══════ HOME ══════ -->
+<div class="page active" id="page-home">
+  <!-- nav 高度佔位 -->
+  <div class="home-nav-spacer"></div>
+
+  <!-- 主照片區 -->
+  <div class="home-main" id="home-main">
+
+    <!-- 輪播軌道（水平排列，JS 用 translateX 切換） -->
+    <div class="slideshow" id="slideshow">
+      <div class="slide active">
+        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1800&q=85" alt="" loading="eager">
+      </div>
+      <div class="slide">
+        <img src="https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1800&q=85" alt="" loading="lazy">
+      </div>
+      <div class="slide">
+        <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1800&q=85" alt="" loading="lazy">
+      </div>
+      <div class="slide">
+        <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=1800&q=85" alt="" loading="lazy">
+      </div>
+      <div class="slide">
+        <img src="https://images.unsplash.com/photo-1518005020951-eccb494ad742?w=1800&q=85" alt="" loading="lazy">
+      </div>
+      <div class="slide">
+        <img src="https://images.unsplash.com/photo-1478827387698-1527781a4887?w=1800&q=85" alt="" loading="lazy">
+      </div>
+    </div>
+
+    <!-- 左右箭頭 -->
+    <button class="slide-arrow slide-arrow-prev" id="slide-prev" aria-label="上一張">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <button class="slide-arrow slide-arrow-next" id="slide-next" aria-label="下一張">
+      <svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg>
+    </button>
+
+    <!-- 圓點指示器 -->
+    <div class="slide-dots" id="slide-dots"></div>
+
+  </div><!-- /home-main -->
+</div>
+
+<!-- ══════ ABOUT ══════ -->
+<div class="page" id="page-about">
+  <div class="pg-wrap">
+    <div class="eyebrow rv">01 — About Us</div>
+    <div class="about-layout">
+      <h2 class="section-heading rv" style="margin-bottom:40px" id="d-aboutHeading">以建築<br><em>回應土地</em><br>的詩意</h2>
+      <p class="about-text rv rv1" id="d-aboutP1">陳建築師事務所自1998年創立於台北，秉持「空間即詩語」的設計哲學，致力於將場所精神、環境脈絡與人文情感融入每一件建築作品之中。</p>
+      <p class="about-text rv rv1" id="d-aboutP2">我們相信，真正出色的建築不只是視覺上的美感，更是人與空間之間深刻對話的媒介——透過光線、材質與比例，讓建築成為生活的延伸與記憶的容器。</p>
+      <div class="about-rule rv rv2"></div>
+
+      <!-- ① 設計價值觀：回復舊版純文字排列 -->
+      <div class="about-values rv rv2">
+        <div><div class="av-label" id="d-av1l">場所精神</div><div class="av-val" id="d-av1v">Genius Loci</div></div>
+        <div><div class="av-label" id="d-av2l">環境永續</div><div class="av-val" id="d-av2v">Sustainability</div></div>
+        <div><div class="av-label" id="d-av3l">人文關懷</div><div class="av-val" id="d-av3v">Humanism</div></div>
+        <div><div class="av-label" id="d-av4l">工藝精神</div><div class="av-val" id="d-av4v">Craftsmanship</div></div>
+      </div>
+
+      <div class="about-principal rv rv3">
+        <div class="p-name" id="d-pName">陳 明志</div>
+        <div class="p-title" id="d-pTitle">主持建築師 · Principal Architect</div>
+        <p class="p-bio" id="d-pBio">畢業於成功大學建築系、美國哈佛大學設計研究所（GSD），具有逾26年建築設計與執行經驗，專長為集合住宅、文化公共設施及都市再生計畫。</p>
+      </div>
+    </div>
+  </div>
+  <footer class="ft"><div class="ft-logo" id="d-ftLogo">陳建築師事務所</div><div class="ft-copy" id="d-ftCopy">© 2025 Chen Architects Studio. All Rights Reserved.</div><div class="ft-soc"><span>Instagram</span><span>Facebook</span><span>LinkedIn</span></div></footer>
+</div>
+
+<!-- ══════ PROJECTS ══════ -->
+<div class="page" id="page-projects">
+  <div class="proj-header">
+    <div class="eyebrow rv">02 — Projects</div>
+    <h2 class="section-heading rv" style="margin-bottom:40px">精選<em>作品集</em></h2>
+  </div>
+
+  <!-- 五個分類頁籤：公共建築排第一 -->
+  <div class="proj-tabs" id="proj-tabs">
+    <button class="proj-tab active" data-cat="公共建築">
+      <span class="pt-zh">公共建築</span>
+      <span class="pt-en">Public</span>
+    </button>
+    <button class="proj-tab" data-cat="住宅">
+      <span class="pt-zh">住宅</span>
+      <span class="pt-en">Residential</span>
+    </button>
+    <button class="proj-tab" data-cat="商業建築">
+      <span class="pt-zh">商業建築</span>
+      <span class="pt-en">Commercial</span>
+    </button>
+    <button class="proj-tab" data-cat="建築整修">
+      <span class="pt-zh">建築整修</span>
+      <span class="pt-en">Renovation</span>
+    </button>
+    <button class="proj-tab" data-cat="危老電梯">
+      <span class="pt-zh">危老電梯</span>
+      <span class="pt-en">Urban Renewal</span>
+    </button>
+  </div>
+
+  <!-- 各分類面板，由 JS 動態生成 -->
+  <div id="proj-sections"></div>
+
+  <footer class="ft"><div class="ft-logo">陳建築師事務所</div><div class="ft-copy">© 2025 Chen Architects Studio. All Rights Reserved.</div><div class="ft-soc"><span>Instagram</span><span>Facebook</span><span>LinkedIn</span></div></footer>
+</div>
+
+<!-- ══════ HONOR ══════ -->
+<div class="page" id="page-honor">
+  <div class="honor-header">
+    <div class="honor-header-inner">
+      <div>
+        <div class="eyebrow rv">03 — Honor</div>
+        <h2 class="section-heading rv" id="d-honorHeading"><em>榮譽</em>與肯定</h2>
+      </div>
+      <p class="honor-sub rv rv2" id="d-honorSub">二十餘年來，事務所的設計作品持續獲得國內外建築競賽與評審委員會的高度肯定。每一座獎項都是對設計堅持的最大鼓勵。</p>
+    </div>
+  </div>
+  <div class="honor-grid" id="honor-list"></div>
+  <footer class="ft"><div class="ft-logo">陳建築師事務所</div><div class="ft-copy">© 2025 Chen Architects Studio. All Rights Reserved.</div><div class="ft-soc"><span>Instagram</span><span>Facebook</span><span>LinkedIn</span></div></footer>
+</div>
+
+<!-- ══════ CONTACT ══════ -->
+<div class="page" id="page-contact">
+  <div class="contact-wrap">
+    <div class="eyebrow rv">04 — Contact</div>
+    <h2 class="section-heading rv" style="margin-bottom:24px" id="d-contactHeading">開啟一段<br><em>對話</em></h2>
+    <p class="contact-body-txt rv rv1" id="d-contactBody">每一個好的設計，都從一次真誠的對話開始。<br>無論您有任何設計需求或合作提案，歡迎隨時與我們聯繫。</p>
+
+    <!-- ② 聯繫資訊：回復舊版橫key直val排列 -->
+    <div class="ci-list rv rv2">
+      <div class="ci-row">
+        <div class="ci-key">地址</div>
+        <div class="ci-val" id="d-ciAddr">台北市信義區松仁路100號8樓</div>
+      </div>
+      <div class="ci-row">
+        <div class="ci-key">電話</div>
+        <div class="ci-val" id="d-ciTel">+886 (2) 2345-6789</div>
+      </div>
+      <div class="ci-row">
+        <div class="ci-key">Email</div>
+        <div class="ci-val" id="d-ciEmail">info@chenarchitects.com.tw</div>
+      </div>
+      <div class="ci-row">
+        <div class="ci-key">時間</div>
+        <div class="ci-val" id="d-ciHours">週一至週五　09:00 — 18:00</div>
+      </div>
+    </div>
+  </div>
+
+
+  <footer class="ft"><div class="ft-logo">陳建築師事務所</div><div class="ft-copy">© 2025 Chen Architects Studio. All Rights Reserved.</div><div class="ft-soc"><span>Instagram</span><span>Facebook</span><span>LinkedIn</span></div></footer>
+</div>
+
+<!-- ══════════════════════ SCRIPT ══════════════════════ -->
+<script>
+/* ── 預設資料 ── */
+const CATS = ['公共建築','住宅','商業建築','建築整修','危老電梯'];
+
+const DEF_PROJECTS = [
+  /* 住宅 */
+  {id:'p1',name:'信義聚落集合住宅',nameEn:'Xinyi Commune',cat:'住宅',img:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80'},
+  {id:'p2',name:'淡水山居住宅',nameEn:'Danshui Hillside Retreat',cat:'住宅',img:'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80'},
+  {id:'p3',name:'中山綠徑住宅群',nameEn:'Zhongshan Green Corridor',cat:'住宅',img:'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=800&q=80'},
+  /* 商業建築 */
+  {id:'p4',name:'水岸辦公大樓',nameEn:'Riverside Office Tower',cat:'商業建築',img:'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&q=80'},
+  {id:'p5',name:'東區精品旗艦店',nameEn:'East District Flagship',cat:'商業建築',img:'https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&q=80'},
+  /* 公共建築 */
+  {id:'p6',name:'南港實驗小學',nameEn:'Nangang Experimental School',cat:'公共建築',img:'https://images.unsplash.com/photo-1478827387698-1527781a4887?w=800&q=80'},
+  {id:'p7',name:'北投文化中心',nameEn:'Beitou Cultural Center',cat:'公共建築',img:'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=800&q=80'},
+  /* 建築整修 */
+  {id:'p8',name:'松山文創園區修復計畫',nameEn:'Songshan Cultural Hub',cat:'建築整修',img:'https://images.unsplash.com/photo-1518005020951-eccb494ad742?w=800&q=80'},
+  {id:'p9',name:'大稻埕街屋修復',nameEn:'Dadaocheng Street House',cat:'建築整修',img:'https://images.unsplash.com/photo-1516455590571-18256e5bb9ff?w=800&q=80'},
+  /* 危老電梯 */
+  {id:'p10',name:'萬華老屋增梯計畫',nameEn:'Wanhua Elevator Addition',cat:'危老電梯',img:'https://images.unsplash.com/photo-1577495508048-b635879837f1?w=800&q=80'},
+];
+
+const DEF_HONORS = [
+  {id:'h1',award:'台灣建築獎 首獎',title:'信義聚落集合住宅',img:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&q=80'},
+  {id:'h2',award:'遠東建築獎 既有建築改造類',title:'松山文創園區修復計畫',img:'https://images.unsplash.com/photo-1518005020951-eccb494ad742?w=600&q=80'},
+  {id:'h3',award:'FIABCI 世界建築大獎',title:'淡水山居住宅設計',img:'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=600&q=80'},
+  {id:'h4',award:'台灣綠建築標章 鑽石級',title:'水岸辦公大樓',img:'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=600&q=80'},
+  {id:'h5',award:'教育部優良校舍獎',title:'南港實驗小學',img:'https://images.unsplash.com/photo-1478827387698-1527781a4887?w=600&q=80'},
+  {id:'h6',award:'MIPIM Asia 最佳住宅開發',title:'中山綠徑住宅群',img:'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&q=80'},
+];
+
+const DEF_TEXT = {
+  logoMain:'陳建築師事務所', logoSub:'Chen Architects Studio',
+  aboutHeading:'以建築<br><em>回應土地</em><br>的詩意',
+  aboutP1:'陳建築師事務所自1998年創立於台北，秉持「空間即詩語」的設計哲學，致力於將場所精神、環境脈絡與人文情感融入每一件建築作品之中。',
+  aboutP2:'我們相信，真正出色的建築不只是視覺上的美感，更是人與空間之間深刻對話的媒介——透過光線、材質與比例，讓建築成為生活的延伸與記憶的容器。',
+  av1l:'場所精神', av1v:'Genius Loci', av2l:'環境永續', av2v:'Sustainability',
+  av3l:'人文關懷', av3v:'Humanism', av4l:'工藝精神', av4v:'Craftsmanship',
+  pName:'陳 明志', pTitle:'主持建築師 · Principal Architect',
+  pBio:'畢業於成功大學建築系、美國哈佛大學設計研究所（GSD），具有逾26年建築設計與執行經驗，專長為集合住宅、文化公共設施及都市再生計畫。',
+  honorHeading:'<em>榮譽</em>與肯定',
+  honorSub:'二十餘年來，事務所的設計作品持續獲得國內外建築競賽與評審委員會的高度肯定。每一座獎項都是對設計堅持的最大鼓勵。',
+  contactHeading:'開啟一段<br><em>對話</em>',
+  contactBody:'每一個好的設計，都從一次真誠的對話開始。<br>無論您有任何設計需求或合作提案，歡迎隨時與我們聯繫。',
+  ciAddr:'台北市信義區松仁路100號8樓', ciTel:'+886 (2) 2345-6789',
+  ciEmail:'info@chenarchitects.com.tw', ciHours:'週一至週五　09:00 — 18:00',
+  ftLogo:'陳建築師事務所', ftCopy:'© 2025 Chen Architects Studio. All Rights Reserved.',
+};
+
+/* ── 載入儲存資料 ── */
+const projects = JSON.parse(localStorage.getItem('ca_projects')||'null') || DEF_PROJECTS;
+const honors   = JSON.parse(localStorage.getItem('ca_honors')||'null')   || DEF_HONORS;
+const txt      = Object.assign({}, DEF_TEXT, JSON.parse(localStorage.getItem('ca_text')||'{}'));
+const imgs     = JSON.parse(localStorage.getItem('ca_imgs')||'{}');
+
+/* ── 套用文字 ── */
+function applyText(){
+  Object.keys(txt).forEach(k=>{
+    const el=document.getElementById('d-'+k);
+    if(el) el.innerHTML=txt[k];
+  });
+}
+
+/* ── 渲染作品分類格線 ── */
+function renderProjects(){
+  const container = document.getElementById('proj-sections');
+  container.innerHTML = '';
+
+  CATS.forEach(cat => {
+    const sec = document.createElement('div');
+    sec.className = 'proj-section';
+    sec.dataset.cat = cat;
+
+    const items = projects.filter(p => p.cat === cat);
+    if(items.length === 0){
+      sec.innerHTML = `<p style="font-size:.75rem;color:var(--mist);letter-spacing:.1em;padding:40px 0">尚無作品</p>`;
+    } else {
+      const grid = document.createElement('div');
+      grid.className = 'proj-grid';
+      items.forEach((p,i) => {
+        const card = document.createElement('div');
+        card.className = 'proj-card';
+        card.innerHTML = `
+          <img class="proj-card-img" src="${p.img}" alt="${p.name}" loading="lazy">
+          <div class="proj-card-overlay">
+            <div class="proj-card-name">${p.name}</div>
+          </div>
+          <div class="proj-card-caption">
+            <div class="proj-card-caption-name">${p.name}</div>
+            <div class="proj-card-caption-en">${p.nameEn||''}</div>
+          </div>`;
+        grid.appendChild(card);
+      });
+      sec.appendChild(grid);
+    }
+    container.appendChild(sec);
+  });
+
+  /* 預設顯示第一個分類 */
+  const first = container.querySelector('.proj-section');
+  if(first) first.classList.add('active');
+}
+
+/* ── 分類頁籤切換 ── */
+document.querySelectorAll('.proj-tab').forEach(tab => {
+  tab.addEventListener('click', function(){
+    document.querySelectorAll('.proj-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.proj-section').forEach(s => s.classList.remove('active'));
+    this.classList.add('active');
+    const target = document.querySelector(`.proj-section[data-cat="${this.dataset.cat}"]`);
+    if(target){
+      target.classList.add('active');
+      // 捲動到頁籤列
+      document.getElementById('page-projects').scrollTo({top:0,behavior:'smooth'});
+    }
+  });
+});
+
+/* ── 渲染榮譽 ── */
+function renderHonors(){
+  const list = document.getElementById('honor-list');
+  list.innerHTML = '';
+  honors.forEach((h,i) => {
+    const card = document.createElement('div');
+    card.className = 'honor-card rv';
+    const delays = ['','rv1','rv2','rv3','rv4','rv5','rv6'];
+    if(i>0 && i<7) card.classList.add(delays[i]);
+    const hasImg = h.img && h.img.trim() !== '';
+    /* 只顯示獎項名稱 + 作品名稱 */
+    card.innerHTML = `
+      <div class="honor-card-img-wrap">
+        ${hasImg
+          ? `<img class="honor-card-img" src="${h.img}" alt="${h.title}" loading="lazy">`
+          : `<div class="honor-card-img-placeholder">🏆</div>`}
+      </div>
+      <div class="honor-card-body">
+        <div class="honor-card-award">${h.award}</div>
+        <div class="honor-card-title">${h.title}</div>
+      </div>`;
+    list.appendChild(card);
+  });
+}
+
+/* ── Router ── */
+let cur = 'home';
+function goTo(id){
+  if(id === cur) return;
+  document.getElementById('page-'+cur).classList.remove('active');
+  const next = document.getElementById('page-'+id);
+  next.classList.add('active');
+  next.scrollTop = 0;
+  cur = id;
+  document.querySelectorAll('.nl').forEach(a => a.classList.toggle('active', a.dataset.page===id));
+  setNav();
+  setTimeout(() => reveal(next), 60);
+  closeMob();
+}
+document.querySelectorAll('[data-page]').forEach(el => {
+  el.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); goTo(el.dataset.page); });
+});
+
+const nav = document.getElementById('mainNav');
+function setNav(){
+  /* Nav 永遠白底，不再有透明狀態 */
+  nav.classList.add('solid');
+}
+document.querySelectorAll('.page').forEach(pg => {
+  pg.addEventListener('scroll', () => { if(pg.id==='page-'+cur) setNav(); });
+});
+
+const mob = document.getElementById('mobDrawer'), tog = document.getElementById('navToggle');
+let mOpen = false;
+tog.addEventListener('click', () => { mOpen=!mOpen; mob.classList.toggle('open',mOpen); });
+function closeMob(){ mOpen=false; mob.classList.remove('open'); }
+
+/* ── Reveal ── */
+function reveal(c){
+  c.querySelectorAll('.rv').forEach(el => {
+    const r = el.getBoundingClientRect();
+    if(r.top < window.innerHeight*.95) el.classList.add('in');
+  });
+  c.addEventListener('scroll', function(){
+    this.querySelectorAll('.rv:not(.in)').forEach(el => {
+      const r = el.getBoundingClientRect();
+      if(r.top < window.innerHeight*.92) el.classList.add('in');
+    });
+  });
+}
+setTimeout(() => reveal(document.getElementById('page-home')), 100);
+['about','projects','honor','contact'].forEach(id => {
+  document.getElementById('page-'+id).querySelectorAll('.rv').forEach(el => el.classList.remove('in'));
+});
+
+/* ── 照片輪播（bioarch 風格） ── */
+(function initSlideshow(){
+  const track   = document.getElementById('slideshow');
+  const slides  = track.querySelectorAll('.slide');
+  const dotsWrap= document.getElementById('slide-dots');
+  const prevBtn = document.getElementById('slide-prev');
+  const nextBtn = document.getElementById('slide-next');
+  const total   = slides.length;
+  let current   = 0;
+  let timer     = null;
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let isDragging  = false;
+
+  /* 設定 track 寬度讓所有 slide 水平排列 */
+  track.style.width = (total * 100) + '%';
+  slides.forEach(s => { s.style.width = (100/total) + '%'; });
+
+  /* 建立圓點 */
+  const dots = [];
+  slides.forEach((_,i) => {
+    const d = document.createElement('button');
+    d.className = 'slide-dot' + (i===0 ? ' active' : '');
+    d.setAttribute('aria-label', '第'+(i+1)+'張');
+    d.addEventListener('click', () => goSlide(i));
+    dotsWrap.appendChild(d);
+    dots.push(d);
+  });
+
+  function goSlide(n, skipTimer){
+    slides[current].classList.remove('active');
+    dots[current].classList.remove('active');
+    current = (n + total) % total;
+    track.style.transform = `translateX(-${current * (100/total)}%)`;
+    slides[current].classList.add('active');
+    dots[current].classList.add('active');
+    if(!skipTimer) resetTimer();
+  }
+
+  function resetTimer(){
+    clearInterval(timer);
+    timer = setInterval(() => goSlide(current + 1), 5000);
+  }
+
+  /* 箭頭 */
+  prevBtn.addEventListener('click', () => goSlide(current - 1));
+  nextBtn.addEventListener('click', () => goSlide(current + 1));
+
+  /* 鍵盤支援 */
+  document.addEventListener('keydown', e => {
+    if(document.getElementById('page-home').classList.contains('active')){
+      if(e.key==='ArrowLeft')  goSlide(current - 1);
+      if(e.key==='ArrowRight') goSlide(current + 1);
+    }
+  });
+
+  /* 觸控滑動（手機） */
+  const main = document.getElementById('home-main');
+  main.addEventListener('touchstart', e => {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    isDragging = true;
+    clearInterval(timer); /* 拖動時暫停 */
+  }, {passive:true});
+
+  main.addEventListener('touchmove', e => {
+    if(!isDragging) return;
+    const dx = e.touches[0].clientX - touchStartX;
+    const dy = e.touches[0].clientY - touchStartY;
+    /* 水平滑動距離大於垂直時才阻止頁面捲動 */
+    if(Math.abs(dx) > Math.abs(dy)){
+      e.preventDefault();
+      /* 即時跟隨手指（視覺回饋） */
+      const offset = -(current * (100/total)) + (dx / main.offsetWidth * 100 / total * total);
+      track.style.transition = 'none';
+      track.style.transform  = `translateX(${offset}%)`;
+    }
+  }, {passive:false});
+
+  main.addEventListener('touchend', e => {
+    if(!isDragging) return;
+    isDragging = false;
+    track.style.transition = '';
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if(Math.abs(dx) > 50){
+      goSlide(dx < 0 ? current+1 : current-1);
+    } else {
+      /* 未達閾值，彈回原位 */
+      goSlide(current, true);
+      resetTimer();
+    }
+  });
+
+  resetTimer();
+})();
+
+/* ── Init ── */
+applyText();
+renderProjects();
+renderHonors();
+setNav();
+</script>
+</body>
+</html>
