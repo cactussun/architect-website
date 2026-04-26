@@ -36,8 +36,8 @@ nav{position:fixed;top:0;left:0;right:0;z-index:800;display:flex;align-items:cen
 .nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:80px;padding:0 20px;background:none;border:none;cursor:pointer;font-family:var(--ff-sans);position:relative;transition:color .3s}
 .nav-item::after{content:'';position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);width:0;height:1px;background:var(--black);transition:width .4s var(--ease)}
 .nav-item:hover::after,.nav-item.active::after{width:calc(100% - 40px)}
-.nav-zh{font-size:.7rem;letter-spacing:.12em;color:var(--ink);font-family:var(--ff-serif);font-weight:400;line-height:1;transition:color .3s}
-.nav-en{font-size:.48rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dust);font-family:var(--ff-sans);font-weight:300;line-height:1;transition:color .3s}
+.nav-zh{font-size:.88rem;letter-spacing:.12em;color:var(--ink);font-family:var(--ff-serif);font-weight:400;line-height:1;transition:color .3s}
+.nav-en{font-size:.56rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dust);font-family:var(--ff-sans);font-weight:300;line-height:1;transition:color .3s}
 .nav-item:hover .nav-zh,.nav-item.active .nav-zh{color:var(--black)}
 .nav-item:hover .nav-en,.nav-item.active .nav-en{color:var(--accent)}
 .nav-toggle{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px}
@@ -198,62 +198,67 @@ nav{position:fixed;top:0;left:0;right:0;z-index:800;display:flex;align-items:cen
 .proj-tab:hover .pt-en,.proj-tab.active .pt-en{color:var(--accent)}
 
 /* 分類面板 */
-.proj-section{display:none;padding:48px 64px 80px}
+.proj-section{display:none;padding:64px 64px 100px}
 .proj-section.active{display:block}
 
-/* 照片格線 — 3欄瀑布式，無隔線 */
+/* 作品格線 — 2欄，固定比例，精品感排版 */
 .proj-grid{
-  columns:3;
-  column-gap:16px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:48px 40px;
 }
 .proj-card{
-  break-inside:avoid;
-  margin-bottom:16px;
-  position:relative;overflow:hidden;
+  position:relative;
   cursor:pointer;
-  background:var(--paper);
+  background:transparent;
   display:block;
 }
+/* 奇數大、偶數小，製造節奏感 */
+.proj-card:nth-child(odd)  .proj-card-img{aspect-ratio:4/3}
+.proj-card:nth-child(even) .proj-card-img{aspect-ratio:3/4}
+/* 偶數卡片往下偏移，交錯排列 */
+.proj-card:nth-child(even){margin-top:80px}
+
+.proj-card-img-wrap{overflow:hidden;background:var(--paper)}
 .proj-card-img{
   width:100%;display:block;
   object-fit:cover;
-  transition:transform .6s var(--ease),filter .5s;
-  filter:grayscale(8%);
+  transition:transform .7s var(--ease),filter .5s;
+  filter:grayscale(6%);
 }
-/* 交錯高度讓格線更有韻律 */
-.proj-card:nth-child(3n+1) .proj-card-img{aspect-ratio:4/3}
-.proj-card:nth-child(3n+2) .proj-card-img{aspect-ratio:3/4}
-.proj-card:nth-child(3n+3) .proj-card-img{aspect-ratio:1/1}
-
 .proj-card:hover .proj-card-img{transform:scale(1.04);filter:grayscale(0%)}
 
 /* 名稱覆蓋層 — hover 時淡入 */
 .proj-card-overlay{
-  position:absolute;inset:0;
-  background:linear-gradient(to top,rgba(17,17,16,.72) 0%,transparent 55%);
+  position:absolute;
+  left:0;right:0;bottom:0;
+  background:linear-gradient(to top,rgba(17,17,16,.68) 0%,transparent 60%);
   opacity:0;transition:opacity .4s var(--ease);
   display:flex;align-items:flex-end;
-  padding:20px 22px;
+  padding:24px 24px 20px;
+  /* 覆蓋層只蓋圖片，不蓋 caption */
 }
 .proj-card:hover .proj-card-overlay{opacity:1}
 .proj-card-name{
-  font-family:var(--ff-serif);font-size:1.05rem;font-weight:300;
+  font-family:var(--ff-serif);font-size:1.15rem;font-weight:300;
   color:#fff;line-height:1.3;letter-spacing:.04em;
 }
 
-/* 名稱也顯示在卡片下方（常態可見） */
+/* 圖片下方 caption */
 .proj-card-caption{
-  padding:12px 0 4px;
+  padding:14px 0 0;
+  border-top:1px solid var(--rule);
+  margin-top:0;
 }
 .proj-card-caption-name{
-  font-family:var(--ff-serif);font-size:.95rem;font-weight:300;
+  font-family:var(--ff-serif);font-size:1.05rem;font-weight:300;
   color:var(--black);line-height:1.3;letter-spacing:.03em;
   transition:color .3s;
 }
 .proj-card:hover .proj-card-caption-name{color:var(--accent)}
 .proj-card-caption-en{
-  font-size:.54rem;letter-spacing:.16em;text-transform:uppercase;
-  color:var(--dust);margin-top:4px;
+  font-size:.56rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--dust);margin-top:5px;
 }
 
 /* ══════════════════════════
@@ -286,16 +291,16 @@ nav{position:fixed;top:0;left:0;right:0;z-index:800;display:flex;align-items:cen
 .honor-card-img-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--paper);color:var(--mist);font-size:2rem}
 .honor-card-body{}
 
-/* ③ 只保留第一行（獎項名稱）+ 第二行（作品名稱），刪第三行 */
+/* 只保留第一行（獎項名稱）+ 第二行（作品名稱） */
 .honor-card-award{
-  font-size:.56rem;letter-spacing:.2em;text-transform:uppercase;
-  color:var(--accent);margin-bottom:6px;
+  font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:12px;
+  font-family:var(--ff-sans);font-weight:300;
 }
 .honor-card-title{
-  font-family:var(--ff-serif);font-size:1rem;font-weight:300;
-  color:var(--black);line-height:1.4;
+  font-family:var(--ff-serif);font-size:1.6rem;font-weight:300;
+  color:var(--black);line-height:1.3;letter-spacing:.02em;
 }
-/* honor-card-org 移除，不再顯示 */
 
 /* ══════════════════════════
    CONTACT — 回復上上版（左右雙欄，左邊資訊右邊無表單）
@@ -320,8 +325,6 @@ nav{position:fixed;top:0;left:0;right:0;z-index:800;display:flex;align-items:cen
 .ft{background:var(--black);padding:34px 64px;display:flex;align-items:center;justify-content:space-between}
 .ft-logo{font-family:var(--ff-serif);font-size:.9rem;font-weight:300;color:rgba(255,255,255,.5);letter-spacing:.12em}
 .ft-copy{font-size:.52rem;letter-spacing:.15em;color:rgba(255,255,255,.22)}
-.ft-soc{display:flex;gap:26px}
-.ft-soc span{font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.32)}
 
 /* REVEAL */
 .rv{opacity:0;transform:translateY(24px);transition:opacity .85s var(--ease),transform .85s var(--ease)}
@@ -337,7 +340,8 @@ nav{position:fixed;top:0;left:0;right:0;z-index:800;display:flex;align-items:cen
   .home-nav-spacer{height:61px}
   .slide-arrow{width:40px;height:40px}
   .pg-wrap,.proj-header,.proj-tabs,.proj-section,.honor-header,.honor-grid,.contact-wrap{padding-left:40px;padding-right:40px}
-  .proj-grid{columns:2}
+  .proj-grid{gap:32px 28px}
+  .proj-card:nth-child(even){margin-top:56px}
   .honor-card{gap:32px}
   .ft{flex-direction:column;gap:14px;text-align:center}
 }
@@ -354,7 +358,8 @@ nav{position:fixed;top:0;left:0;right:0;z-index:800;display:flex;align-items:cen
   .pg-wrap,.proj-header,.proj-section,.honor-header,.honor-grid,.contact-wrap{padding-left:24px;padding-right:24px}
   .proj-tabs{padding:0 24px}
   .proj-tab{padding:16px 14px}
-  .proj-grid{columns:1}
+  .proj-grid{grid-template-columns:1fr;gap:32px}
+  .proj-card:nth-child(even){margin-top:0}
   .about-values{grid-template-columns:1fr 1fr}
   .honor-grid{padding:40px 24px;gap:48px}
   .honor-card{grid-template-columns:1fr !important;gap:16px}
@@ -366,17 +371,8 @@ nav{position:fixed;top:0;left:0;right:0;z-index:800;display:flex;align-items:cen
 }
 @media(max-width:480px){
   .honor-grid{padding:32px 24px;gap:40px}
-}
-  .proj-grid{columns:1}
-  .about-values{grid-template-columns:1fr 1fr}
-  .honor-grid{grid-template-columns:repeat(2,1fr);gap:24px 16px;padding:32px 24px}
-  .honor-header-inner{flex-direction:column;gap:20px}
-  .ft{padding:26px 24px}
-}
-@media(max-width:480px){
-  .honor-grid{grid-template-columns:1fr}
-  .thumb-strip-info{display:none}
-  .thumb{width:44px;height:30px}
+  .proj-grid{grid-template-columns:1fr}
+  .proj-card:nth-child(even){margin-top:0}
 }
 </style>
 </head>
@@ -473,7 +469,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:800;display:flex;align-items:cen
       </div>
     </div>
   </div>
-  <footer class="ft"><div class="ft-logo" id="d-ftLogo">陳建築師事務所</div><div class="ft-copy" id="d-ftCopy">© 2025 Chen Architects Studio. All Rights Reserved.</div><div class="ft-soc"><span>Instagram</span><span>Facebook</span><span>LinkedIn</span></div></footer>
+  <footer class="ft"><div class="ft-logo" id="d-ftLogo">陳建築師事務所</div><div class="ft-copy" id="d-ftCopy">© 2025 Chen Architects Studio. All Rights Reserved.</div></footer>
 </div>
 
 <!-- ══════ PROJECTS ══════ -->
@@ -510,7 +506,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:800;display:flex;align-items:cen
   <!-- 各分類面板，由 JS 動態生成 -->
   <div id="proj-sections"></div>
 
-  <footer class="ft"><div class="ft-logo">陳建築師事務所</div><div class="ft-copy">© 2025 Chen Architects Studio. All Rights Reserved.</div><div class="ft-soc"><span>Instagram</span><span>Facebook</span><span>LinkedIn</span></div></footer>
+  <footer class="ft"><div class="ft-logo">陳建築師事務所</div><div class="ft-copy">© 2025 Chen Architects Studio. All Rights Reserved.</div></footer>
 </div>
 
 <!-- ══════ HONOR ══════ -->
@@ -525,7 +521,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:800;display:flex;align-items:cen
     </div>
   </div>
   <div class="honor-grid" id="honor-list"></div>
-  <footer class="ft"><div class="ft-logo">陳建築師事務所</div><div class="ft-copy">© 2025 Chen Architects Studio. All Rights Reserved.</div><div class="ft-soc"><span>Instagram</span><span>Facebook</span><span>LinkedIn</span></div></footer>
+  <footer class="ft"><div class="ft-logo">陳建築師事務所</div><div class="ft-copy">© 2025 Chen Architects Studio. All Rights Reserved.</div></footer>
 </div>
 
 <!-- ══════ CONTACT ══════ -->
@@ -557,7 +553,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:800;display:flex;align-items:cen
   </div>
 
 
-  <footer class="ft"><div class="ft-logo">陳建築師事務所</div><div class="ft-copy">© 2025 Chen Architects Studio. All Rights Reserved.</div><div class="ft-soc"><span>Instagram</span><span>Facebook</span><span>LinkedIn</span></div></footer>
+  <footer class="ft"><div class="ft-logo">陳建築師事務所</div><div class="ft-copy">© 2025 Chen Architects Studio. All Rights Reserved.</div></footer>
 </div>
 
 <!-- ══════════════════════ SCRIPT ══════════════════════ -->
@@ -644,9 +640,11 @@ function renderProjects(){
         const card = document.createElement('div');
         card.className = 'proj-card';
         card.innerHTML = `
-          <img class="proj-card-img" src="${p.img}" alt="${p.name}" loading="lazy">
-          <div class="proj-card-overlay">
-            <div class="proj-card-name">${p.name}</div>
+          <div class="proj-card-img-wrap">
+            <img class="proj-card-img" src="${p.img}" alt="${p.name}" loading="lazy">
+            <div class="proj-card-overlay">
+              <div class="proj-card-name">${p.name}</div>
+            </div>
           </div>
           <div class="proj-card-caption">
             <div class="proj-card-caption-name">${p.name}</div>
