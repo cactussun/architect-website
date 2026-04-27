@@ -145,20 +145,20 @@ nav{position:fixed;top:0;left:0;right:0;z-index:800;display:flex;align-items:cen
    ABOUT
 ══════════════════════════ */
 #page-about{padding-top:100px}
-.about-layout{max-width:760px}
-.about-text{font-size:.88rem;line-height:2.15;color:var(--ash);letter-spacing:.04em;margin-bottom:24px}
+.about-layout{max-width:800px}
+.about-text{font-size:1rem;line-height:2.2;color:var(--ash);letter-spacing:.04em;margin-bottom:28px}
 .about-rule{width:36px;height:1px;background:var(--accent);margin:44px 0}
 
-/* ① 設計價值觀：回復上上版本（純文字，無格線框） */
-.about-values{display:grid;grid-template-columns:1fr 1fr;gap:20px 32px;margin-top:44px;padding-top:40px;border-top:1px solid var(--rule)}
-.av-label{font-size:.56rem;letter-spacing:.22em;text-transform:uppercase;color:var(--dust);margin-bottom:5px}
-.av-val{font-family:var(--ff-serif);font-size:1rem;font-weight:300;color:var(--black);line-height:1.4}
+/* 設計價值觀：純文字排列 */
+.about-values{display:grid;grid-template-columns:1fr 1fr;gap:24px 40px;margin-top:44px;padding-top:40px;border-top:1px solid var(--rule)}
+.av-label{font-size:.64rem;letter-spacing:.22em;text-transform:uppercase;color:var(--dust);margin-bottom:7px}
+.av-val{font-family:var(--ff-serif);font-size:1.15rem;font-weight:300;color:var(--black);line-height:1.4}
 
 /* 主持建築師 */
 .about-principal{margin-top:56px;padding-top:44px;border-top:1px solid var(--rule)}
-.p-name{font-family:var(--ff-serif);font-size:1.4rem;font-weight:400;color:var(--black);letter-spacing:.05em;margin-bottom:6px}
-.p-title{font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
-.p-bio{font-size:.84rem;line-height:2;color:var(--ash);letter-spacing:.04em;max-width:600px}
+.p-name{font-family:var(--ff-serif);font-size:1.4rem;font-weight:400;color:var(--black);letter-spacing:.05em;margin-bottom:8px}
+.p-title{font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-bottom:18px}
+.p-bio{font-size:1rem;line-height:2.1;color:var(--ash);letter-spacing:.04em;max-width:620px}
 
 /* ══════════════════════════════════════════════
    PROJECTS — 分類頁籤 + 照片格線（無隔線）
@@ -213,11 +213,9 @@ nav{position:fixed;top:0;left:0;right:0;z-index:800;display:flex;align-items:cen
   background:transparent;
   display:block;
 }
-/* 奇數大、偶數小，製造節奏感 */
-.proj-card:nth-child(odd)  .proj-card-img{aspect-ratio:4/3}
-.proj-card:nth-child(even) .proj-card-img{aspect-ratio:3/4}
-/* 偶數卡片往下偏移，交錯排列 */
-.proj-card:nth-child(even){margin-top:80px}
+/* D: 左右欄均用 4:3 橫向比例，偶數不偏移 */
+.proj-card .proj-card-img{aspect-ratio:4/3}
+.proj-card:nth-child(even){margin-top:0}
 
 .proj-card-img-wrap{overflow:hidden;background:var(--paper)}
 .proj-card-img{
@@ -267,7 +265,8 @@ nav{position:fixed;top:0;left:0;right:0;z-index:800;display:flex;align-items:cen
 #page-honor{padding-top:100px}
 .honor-header{padding:60px 64px 56px;border-bottom:1px solid var(--rule)}
 .honor-header-inner{display:flex;align-items:flex-end;justify-content:space-between;gap:60px}
-.honor-sub{font-size:.82rem;line-height:1.95;color:var(--ash);letter-spacing:.04em;max-width:480px}
+/* A2: 介紹文字放大 */
+.honor-sub{font-size:1rem;line-height:2;color:var(--ash);letter-spacing:.04em;max-width:480px}
 
 /* 照片格線：單欄，全寬顯示 */
 .honor-grid{
@@ -283,22 +282,26 @@ nav{position:fixed;top:0;left:0;right:0;z-index:800;display:flex;align-items:cen
   gap:48px;
   align-items:center;
 }
+/* 奇數：左圖右文 */
+.honor-card:nth-child(odd) .honor-card-img-wrap{order:1}
+.honor-card:nth-child(odd) .honor-card-body{order:2}
+/* 偶數：左文右圖，文字靠右對齊 */
 .honor-card:nth-child(even) .honor-card-img-wrap{order:2}
-.honor-card:nth-child(even) .honor-card-body{order:1}
+.honor-card:nth-child(even) .honor-card-body{order:1;text-align:right}
 .honor-card-img-wrap{width:100%;aspect-ratio:16/9;overflow:hidden;background:var(--paper)}
 .honor-card-img{width:100%;height:100%;object-fit:cover;filter:grayscale(12%);transition:transform .6s var(--ease),filter .5s;display:block}
 .honor-card:hover .honor-card-img{transform:scale(1.03);filter:grayscale(0%)}
 .honor-card-img-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--paper);color:var(--mist);font-size:2rem}
 .honor-card-body{}
 
-/* 只保留第一行（獎項名稱）+ 第二行（作品名稱） */
+/* A1: 獎項名稱放大但仍小於作品名稱 */
 .honor-card-award{
-  font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
-  color:var(--accent);margin-bottom:12px;
+  font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:14px;
   font-family:var(--ff-sans);font-weight:300;
 }
 .honor-card-title{
-  font-family:var(--ff-serif);font-size:1.6rem;font-weight:300;
+  font-family:var(--ff-serif);font-size:1.4rem;font-weight:300;
   color:var(--black);line-height:1.3;letter-spacing:.02em;
 }
 
@@ -308,13 +311,13 @@ nav{position:fixed;top:0;left:0;right:0;z-index:800;display:flex;align-items:cen
 #page-contact{padding-top:100px}
 
 /* ② 聯繫：恢復上上版的單欄資訊設計 */
-.contact-wrap{padding:80px 64px 100px;max-width:680px}
-.contact-body-txt{font-size:.88rem;line-height:2.1;color:var(--ash);letter-spacing:.04em;margin-bottom:56px}
+.contact-wrap{padding:80px 64px 100px;max-width:720px}
+.contact-body-txt{font-size:1rem;line-height:2.1;color:var(--ash);letter-spacing:.04em;margin-bottom:56px}
 
 .ci-list{display:flex;flex-direction:column}
-.ci-row{display:grid;grid-template-columns:76px 1fr;gap:16px;padding:20px 0;border-top:1px solid var(--rule)}
+.ci-row{display:grid;grid-template-columns:88px 1fr;gap:16px;padding:22px 0;border-top:1px solid var(--rule)}
 .ci-row:last-child{border-bottom:1px solid var(--rule)}
-.ci-key{font-size:.52rem;letter-spacing:.22em;text-transform:uppercase;color:var(--dust);padding-top:3px}
+.ci-key{font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--dust);padding-top:4px}
 .ci-val{font-size:.84rem;line-height:1.7;color:var(--ash);letter-spacing:.04em}
 
 .map-bar{display:none}
@@ -341,7 +344,6 @@ nav{position:fixed;top:0;left:0;right:0;z-index:800;display:flex;align-items:cen
   .slide-arrow{width:40px;height:40px}
   .pg-wrap,.proj-header,.proj-tabs,.proj-section,.honor-header,.honor-grid,.contact-wrap{padding-left:40px;padding-right:40px}
   .proj-grid{gap:32px 28px}
-  .proj-card:nth-child(even){margin-top:56px}
   .honor-card{gap:32px}
   .ft{flex-direction:column;gap:14px;text-align:center}
 }
@@ -363,8 +365,11 @@ nav{position:fixed;top:0;left:0;right:0;z-index:800;display:flex;align-items:cen
   .about-values{grid-template-columns:1fr 1fr}
   .honor-grid{padding:40px 24px;gap:48px}
   .honor-card{grid-template-columns:1fr !important;gap:16px}
-  .honor-card:nth-child(even) .honor-card-img-wrap{order:0}
-  .honor-card:nth-child(even) .honor-card-body{order:0}
+  .honor-card:nth-child(odd) .honor-card-img-wrap,
+  .honor-card:nth-child(odd) .honor-card-body,
+  .honor-card:nth-child(even) .honor-card-img-wrap,
+  .honor-card:nth-child(even) .honor-card-body{order:unset}
+  .honor-card:nth-child(even) .honor-card-body{text-align:left}
   .honor-card-img-wrap{aspect-ratio:16/9}
   .honor-header-inner{flex-direction:column;gap:20px}
   .ft{padding:26px 24px}
