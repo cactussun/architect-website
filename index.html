@@ -230,16 +230,19 @@ nav{position:fixed;top:0;left:0;right:0;z-index:800;display:flex;align-items:cen
 .proj-card-overlay{
   position:absolute;
   left:0;right:0;bottom:0;
-  background:linear-gradient(to top,rgba(17,17,16,.68) 0%,transparent 60%);
+  background:linear-gradient(to top,
+    rgba(10,10,8,.88) 0%,
+    rgba(10,10,8,.55) 40%,
+    transparent 75%);
   opacity:0;transition:opacity .4s var(--ease);
   display:flex;align-items:flex-end;
-  padding:24px 24px 20px;
-  /* 覆蓋層只蓋圖片，不蓋 caption */
+  padding:28px 24px 22px;
 }
 .proj-card:hover .proj-card-overlay{opacity:1}
 .proj-card-name{
   font-family:var(--ff-serif);font-size:1.15rem;font-weight:300;
   color:#fff;line-height:1.3;letter-spacing:.04em;
+  text-shadow:0 1px 8px rgba(0,0,0,.6), 0 2px 24px rgba(0,0,0,.4);
 }
 
 /* 圖片下方 caption — 常態顯示，hover 時隱藏 */
